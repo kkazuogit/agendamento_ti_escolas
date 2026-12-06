@@ -7,8 +7,40 @@ export interface RegistroErroTelemetria {
   pilha_componentes?: string;
 }
 
+export type GanchoTelemetriaErro = (registro: RegistroErroTelemetria) => void | Promise<void>;
+
+function enviar_telemetria_padrao(registro: RegistroErroTelemetria): void {
+  console.error('Erro inesperado capturado pelo ErrorBoundary:', registro);
+
+  const endpoint_telemetria = import.meta.env.VITE_TELEMETRIA_ERROS_URL?.trim();
+  if (!endpoint_telemetria) return;
+
+  try {
+    const corpo = JSON.stringify(registro);
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const enviado = navigator.sendBeacon(
+        endpoint_telemetria,
+        new Blob([corpo], { type: 'application/json' }),
+      );
+      if (enviado) return;
+    }
+
+    if (typeof fetch === 'function') {
+      void fetch(endpoint_telemetria, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: corpo,
+        keepalive: true,
+      }).catch(() => undefined);
+    }
+  } catch {
+    // Falha silenciosa offline para não quebrar a interface de recuperação
+  }
+}
+
 interface ErrorBoundaryProps {
   children: ReactNode;
+  ao_registrar_erro?: GanchoTelemetriaErro;
 }
 
 interface ErrorBoundaryEstado {
@@ -31,7 +63,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryEs
       pilha: erro.stack || '',
       pilha_componentes: info.componentStack || undefined,
     };
-    console.error('Erro inesperado capturado pelo ErrorBoundary:', registro_erro);
+    const gancho = this.props.ao_registrar_erro ?? enviar_telemetria_padrao;
+    void Promise.resolve(gancho(registro_erro)).catch(() => undefined);
   }
 
   ao_recarregar = () => {

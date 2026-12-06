@@ -20,6 +20,7 @@ export interface Ativo {
   observacoes: string;
   excluido_em: string | null;
   criado_em: string;
+  atualizado_em?: string;
 }
 
 export type StatusAgendamento = 'ativo' | 'cancelado';
@@ -36,6 +37,7 @@ export interface Agendamento {
   cancelado_em: string | null;
   excluido_em: string | null;
   criado_em: string;
+  atualizado_em?: string;
 }
 
 export interface AgendamentoDetalhado extends Agendamento {

@@ -1,14 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, CalendarPlus, RotateCcw, XCircle } from 'lucide-react';
-import { cliente_supabase } from '../lib/supabase';
+import { useModalAcessivel } from '../lib/modal_acessivel';
 import { extrair_erros_zod } from '../lib/validacoes_auth';
 import {
   ROTULOS_STATUS_AGENDAMENTO,
   criar_esquema_agendamento,
   filtrar_agendamentos,
   formatar_data_hora_ptbr,
-  traduzir_erro_agendamento,
 } from '../lib/validacoes_agendamentos';
+import {
+  LIMITE_PAGINA_AGENDAMENTOS_PADRAO,
+  cancelar_agendamento,
+  criar_agendamento_registro,
+  listar_agendamentos,
+  listar_ativos_disponiveis,
+  reativar_agendamento,
+} from '../services/agendamentos_servico';
+import { FalhaServico } from '../services/erro_servico';
 import type { AgendamentoDetalhado, Ativo, DadosPerfil, StatusAgendamento } from '../types/dominio';
 import { DicaInfo } from './DicaInfo';
 
@@ -43,42 +51,39 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
   const [agendamento_desfazer, set_agendamento_desfazer] = useState<AgendamentoDetalhado | null>(
     null,
   );
+  const [pagina, set_pagina] = useState(1);
+  const [total_agendamentos, set_total_agendamentos] = useState(0);
   const timer_desfazer_ref = useRef<number | null>(null);
+  const modal_cancelamento_ref = useRef<HTMLDivElement | null>(null);
+
+  useModalAcessivel({
+    aberto: Boolean(agendamento_para_cancelar),
+    ao_fechar: () => set_agendamento_para_cancelar(null),
+    container_ref: modal_cancelamento_ref,
+  });
 
   const carregar_dados = useCallback(async () => {
     set_carregando(true);
     set_erro_geral('');
 
-    const [res_ativos, res_agendamentos] = await Promise.all([
-      cliente_supabase
-        .from('ativos')
-        .select(
-          'id, nome, codigo_patrimonio, categoria, status, observacoes, excluido_em, criado_em',
-        )
-        .eq('status', 'disponivel')
-        .is('excluido_em', null)
-        .order('nome', { ascending: true }),
-      cliente_supabase
-        .from('agendamentos')
-        .select(
-          `
-          id, ativo_id, usuario_id, data_inicio, data_fim, local_uso, finalidade, status, cancelado_em, excluido_em, criado_em,
-          ativo:ativos(id, nome, codigo_patrimonio, categoria, status),
-          usuario:perfis(id, nome, email)
-        `,
-        )
-        .is('excluido_em', null)
-        .order('data_inicio', { ascending: true }),
-    ]);
-
-    if (res_ativos.error || res_agendamentos.error) {
-      set_erro_geral('Não foi possível carregar os dados de agendamento.');
-    } else {
-      set_ativos_disponiveis((res_ativos.data as Ativo[]) || []);
-      set_agendamentos((res_agendamentos.data as unknown as AgendamentoDetalhado[]) || []);
+    try {
+      const [ativos_lista, resultado_agendamentos] = await Promise.all([
+        listar_ativos_disponiveis(),
+        listar_agendamentos(pagina, LIMITE_PAGINA_AGENDAMENTOS_PADRAO),
+      ]);
+      set_ativos_disponiveis(ativos_lista);
+      set_agendamentos(resultado_agendamentos.itens);
+      set_total_agendamentos(resultado_agendamentos.total);
+    } catch (erro) {
+      set_erro_geral(
+        erro instanceof FalhaServico
+          ? erro.mensagem
+          : 'Não foi possível carregar os dados de agendamento.',
+      );
+    } finally {
+      set_carregando(false);
     }
-    set_carregando(false);
-  }, []);
+  }, [pagina]);
 
   useEffect(() => {
     void carregar_dados();
@@ -124,21 +129,23 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
     }
 
     set_salvando(true);
-    const { error } = await cliente_supabase.from('agendamentos').insert({
-      ativo_id: validacao.data.ativo_id,
-      usuario_id: perfil.id,
-      data_inicio: new Date(validacao.data.data_inicio).toISOString(),
-      data_fim: new Date(validacao.data.data_fim).toISOString(),
-      local_uso: validacao.data.local_uso,
-      finalidade: validacao.data.finalidade,
-      status: 'ativo',
-    });
-    set_salvando(false);
-
-    if (error) {
-      set_erro_geral(traduzir_erro_agendamento(error.message));
+    try {
+      await criar_agendamento_registro({
+        ativo_id: validacao.data.ativo_id,
+        usuario_id: perfil.id,
+        data_inicio: new Date(validacao.data.data_inicio).toISOString(),
+        data_fim: new Date(validacao.data.data_fim).toISOString(),
+        local_uso: validacao.data.local_uso,
+        finalidade: validacao.data.finalidade,
+      });
+    } catch (erro) {
+      set_salvando(false);
+      set_erro_geral(
+        erro instanceof FalhaServico ? erro.mensagem : 'Erro ao realizar agendamento.',
+      );
       return;
     }
+    set_salvando(false);
 
     set_mensagem_sucesso('Agendamento realizado com sucesso.');
     limpar_formulario();
@@ -153,21 +160,19 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
     set_erro_geral('');
     set_mensagem_sucesso('');
 
-    const { error } = await cliente_supabase
-      .from('agendamentos')
-      .update({
-        status: 'cancelado',
-        cancelado_em: new Date().toISOString(),
-      })
-      .eq('id', alvo.id);
+    try {
+      await cancelar_agendamento(alvo.id, alvo.atualizado_em);
+    } catch (erro) {
+      set_salvando(false);
+      set_agendamento_para_cancelar(null);
+      set_erro_geral(
+        erro instanceof FalhaServico ? erro.mensagem : 'Não foi possível cancelar o agendamento.',
+      );
+      return;
+    }
 
     set_salvando(false);
     set_agendamento_para_cancelar(null);
-
-    if (error) {
-      set_erro_geral(traduzir_erro_agendamento(error.message));
-      return;
-    }
 
     set_agendamento_desfazer(alvo);
     if (timer_desfazer_ref.current !== null) {
@@ -194,16 +199,12 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
     set_erro_geral('');
     set_mensagem_sucesso('');
 
-    const { error } = await cliente_supabase
-      .from('agendamentos')
-      .update({
-        status: 'ativo',
-        cancelado_em: null,
-      })
-      .eq('id', alvo.id);
-
-    if (error) {
-      set_erro_geral(traduzir_erro_agendamento(error.message));
+    try {
+      await reativar_agendamento(alvo.id);
+    } catch (erro) {
+      set_erro_geral(
+        erro instanceof FalhaServico ? erro.mensagem : 'Não foi possível desfazer o cancelamento.',
+      );
       return;
     }
 
@@ -539,6 +540,37 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
             </table>
           </div>
         )}
+
+        {total_agendamentos > LIMITE_PAGINA_AGENDAMENTOS_PADRAO && (
+          <div className="flex items-center justify-between pt-2 text-xs">
+            <span className="texto_suave">
+              Página {pagina} de {Math.ceil(total_agendamentos / LIMITE_PAGINA_AGENDAMENTOS_PADRAO)}{' '}
+              ({total_agendamentos} agendamentos)
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                data-testid="btn_pagina_anterior_agendamentos"
+                disabled={pagina <= 1}
+                onClick={() => set_pagina((p) => Math.max(1, p - 1))}
+                className="superficie_card rounded px-3 py-1 font-semibold disabled:opacity-50"
+              >
+                Anterior
+              </button>
+              <button
+                type="button"
+                data-testid="btn_proxima_pagina_agendamentos"
+                disabled={
+                  pagina >= Math.ceil(total_agendamentos / LIMITE_PAGINA_AGENDAMENTOS_PADRAO)
+                }
+                onClick={() => set_pagina((p) => p + 1)}
+                className="superficie_card rounded px-3 py-1 font-semibold disabled:opacity-50"
+              >
+                Próxima
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {agendamento_para_cancelar && (
@@ -549,7 +581,11 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
           data-testid="modal_confirmacao_cancelamento"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         >
-          <div className="superficie_card w-full max-w-md rounded-xl p-6 shadow-xl">
+          <div
+            ref={modal_cancelamento_ref}
+            tabIndex={-1}
+            className="superficie_card w-full max-w-md rounded-xl p-6 shadow-xl"
+          >
             <h3 id="titulo_modal_cancelamento" className="text-lg font-bold">
               Confirmar cancelamento
             </h3>

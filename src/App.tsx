@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { BarraAcessibilidade } from './components/BarraAcessibilidade';
 import { DashboardCasca } from './components/DashboardCasca';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -26,12 +27,8 @@ export function App() {
     salvar_configuracao_a11y(config_a11y);
   }, [config_a11y]);
 
-  const carregar_perfil_atual = useCallback(async () => {
-    const {
-      data: { session },
-    } = await cliente_supabase.auth.getSession();
-
-    if (!session?.user) {
+  const sincronizar_perfil_sessao = useCallback(async (sessao: Session | null) => {
+    if (!sessao?.user) {
       set_perfil(null);
       set_carregando_sessao(false);
       return;
@@ -40,33 +37,44 @@ export function App() {
     const { data } = await cliente_supabase
       .from('perfis')
       .select('id, nome, email, perfil')
-      .eq('id', session.user.id)
+      .eq('id', sessao.user.id)
       .single();
 
     if (data) {
-      set_perfil(data as DadosPerfil);
+      set_perfil({
+        id: data.id,
+        nome: data.nome,
+        email: data.email,
+        perfil: data.perfil === 'admin' ? 'admin' : 'usuario',
+      });
     } else {
       set_perfil({
-        id: session.user.id,
-        nome: (session.user.user_metadata?.nome as string) || session.user.email || 'Usuário',
-        email: session.user.email || '',
+        id: sessao.user.id,
+        nome: (sessao.user.user_metadata?.nome as string) || sessao.user.email || 'Usuário',
+        email: sessao.user.email || '',
         perfil: 'usuario',
       });
     }
     set_carregando_sessao(false);
   }, []);
 
+  const carregar_perfil_atual = useCallback(async () => {
+    const {
+      data: { session },
+    } = await cliente_supabase.auth.getSession();
+    await sincronizar_perfil_sessao(session);
+  }, [sincronizar_perfil_sessao]);
+
   useEffect(() => {
-    void carregar_perfil_atual();
     const {
       data: { subscription },
-    } = cliente_supabase.auth.onAuthStateChange(() => {
-      void carregar_perfil_atual();
+    } = cliente_supabase.auth.onAuthStateChange((_evento, sessao) => {
+      void sincronizar_perfil_sessao(sessao);
     });
     return () => {
       subscription.unsubscribe();
     };
-  }, [carregar_perfil_atual]);
+  }, [sincronizar_perfil_sessao]);
 
   function ao_alterar_fonte(direcao: DirecaoFonte) {
     set_config_a11y((anterior) => ({
@@ -96,6 +104,13 @@ export function App() {
 
   return (
     <div className="min-h-screen">
+      <a
+        href="#conteudo_principal"
+        data-testid="skip_link_conteudo"
+        className="botao_primario sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:px-4 focus:py-2 focus:text-sm focus:font-semibold"
+      >
+        Pular para o conteúdo principal
+      </a>
       <BarraAcessibilidade
         configuracao={config_a11y}
         ao_alterar_fonte={ao_alterar_fonte}
@@ -103,7 +118,7 @@ export function App() {
         ao_alternar_contraste={ao_alternar_contraste}
       />
 
-      <main id="conteudo_principal">
+      <main id="conteudo_principal" tabIndex={-1}>
         <ErrorBoundary>
           {carregando_sessao ? (
             <p className="p-8 text-center text-sm texto_suave" role="status">

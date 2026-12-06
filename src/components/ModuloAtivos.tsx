@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { cliente_supabase } from '../lib/supabase';
+import { useModalAcessivel } from '../lib/modal_acessivel';
 import { extrair_erros_zod } from '../lib/validacoes_auth';
 import {
   ROTULOS_STATUS_ATIVO,
@@ -9,6 +9,15 @@ import {
   extrair_categorias_unicas,
   filtrar_ativos,
 } from '../lib/validacoes_ativos';
+import {
+  LIMITE_PAGINA_ATIVOS_PADRAO,
+  atualizar_ativo,
+  criar_ativo,
+  excluir_ativo_logico,
+  listar_ativos,
+  restaurar_ativo_logico,
+} from '../services/ativos_servico';
+import { FalhaServico } from '../services/erro_servico';
 import type { Ativo, DadosPerfil, StatusAtivo } from '../types/dominio';
 import { DicaInfo } from './DicaInfo';
 
@@ -40,24 +49,32 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
 
   const [ativo_para_excluir, set_ativo_para_excluir] = useState<Ativo | null>(null);
   const [ativo_desfazer, set_ativo_desfazer] = useState<Ativo | null>(null);
+  const [pagina, set_pagina] = useState(1);
+  const [total_ativos, set_total_ativos] = useState(0);
   const timer_desfazer_ref = useRef<number | null>(null);
+  const modal_exclusao_ref = useRef<HTMLDivElement | null>(null);
+
+  useModalAcessivel({
+    aberto: Boolean(ativo_para_excluir),
+    ao_fechar: () => set_ativo_para_excluir(null),
+    container_ref: modal_exclusao_ref,
+  });
 
   const carregar_ativos = useCallback(async () => {
     set_carregando(true);
     set_erro_geral('');
-    const { data, error } = await cliente_supabase
-      .from('ativos')
-      .select('id, nome, codigo_patrimonio, categoria, status, observacoes, excluido_em, criado_em')
-      .is('excluido_em', null)
-      .order('criado_em', { ascending: false });
-
-    if (error) {
-      set_erro_geral('Não foi possível carregar os ativos.');
-    } else {
-      set_ativos((data as Ativo[]) || []);
+    try {
+      const resultado = await listar_ativos(pagina, LIMITE_PAGINA_ATIVOS_PADRAO);
+      set_ativos(resultado.itens);
+      set_total_ativos(resultado.total);
+    } catch (erro) {
+      set_erro_geral(
+        erro instanceof FalhaServico ? erro.mensagem : 'Não foi possível carregar os ativos.',
+      );
+    } finally {
+      set_carregando(false);
     }
-    set_carregando(false);
-  }, []);
+  }, [pagina]);
 
   useEffect(() => {
     void carregar_ativos();
@@ -135,22 +152,23 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
       observacoes: validacao.data.observacoes,
     };
 
-    const { error } = ativo_em_edicao
-      ? await cliente_supabase.from('ativos').update(payload).eq('id', ativo_em_edicao.id)
-      : await cliente_supabase.from('ativos').insert(payload);
-
-    set_salvando(false);
-
-    if (error) {
-      if (error.code === '23505') {
-        set_erros_form({
-          codigo_patrimonio: 'Já existe um ativo cadastrado com este código de patrimônio.',
-        });
+    try {
+      if (ativo_em_edicao) {
+        await atualizar_ativo(ativo_em_edicao.id, payload, ativo_em_edicao.atualizado_em);
       } else {
-        set_erro_geral(error.message || 'Erro ao salvar ativo.');
+        await criar_ativo(payload);
+      }
+    } catch (erro) {
+      set_salvando(false);
+      if (erro instanceof FalhaServico && erro.duplicidade) {
+        set_erros_form({ codigo_patrimonio: erro.mensagem });
+      } else {
+        set_erro_geral(erro instanceof FalhaServico ? erro.mensagem : 'Erro ao salvar ativo.');
       }
       return;
     }
+
+    set_salvando(false);
 
     set_mensagem_sucesso(
       ativo_em_edicao ? 'Ativo atualizado com sucesso.' : 'Ativo cadastrado com sucesso.',
@@ -168,13 +186,12 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
     set_erro_geral('');
     set_mensagem_sucesso('');
 
-    const { error } = await cliente_supabase
-      .from('ativos')
-      .update({ excluido_em: new Date().toISOString() })
-      .eq('id', alvo.id);
-
-    if (error) {
-      set_erro_geral('Não foi possível excluir o ativo.');
+    try {
+      await excluir_ativo_logico(alvo.id);
+    } catch (erro) {
+      set_erro_geral(
+        erro instanceof FalhaServico ? erro.mensagem : 'Não foi possível excluir o ativo.',
+      );
       return;
     }
 
@@ -202,13 +219,12 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
     const alvo = ativo_desfazer;
     set_ativo_desfazer(null);
 
-    const { error } = await cliente_supabase
-      .from('ativos')
-      .update({ excluido_em: null })
-      .eq('id', alvo.id);
-
-    if (error) {
-      set_erro_geral('Não foi possível restaurar o ativo.');
+    try {
+      await restaurar_ativo_logico(alvo.id);
+    } catch (erro) {
+      set_erro_geral(
+        erro instanceof FalhaServico ? erro.mensagem : 'Não foi possível restaurar o ativo.',
+      );
       return;
     }
 
@@ -572,6 +588,35 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
             </table>
           </div>
         )}
+
+        {total_ativos > LIMITE_PAGINA_ATIVOS_PADRAO && (
+          <div className="flex items-center justify-between pt-2 text-xs">
+            <span className="texto_suave">
+              Página {pagina} de {Math.ceil(total_ativos / LIMITE_PAGINA_ATIVOS_PADRAO)} (
+              {total_ativos} ativos)
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                data-testid="btn_pagina_anterior_ativos"
+                disabled={pagina <= 1}
+                onClick={() => set_pagina((p) => Math.max(1, p - 1))}
+                className="superficie_card rounded px-3 py-1 font-semibold disabled:opacity-50"
+              >
+                Anterior
+              </button>
+              <button
+                type="button"
+                data-testid="btn_proxima_pagina_ativos"
+                disabled={pagina >= Math.ceil(total_ativos / LIMITE_PAGINA_ATIVOS_PADRAO)}
+                onClick={() => set_pagina((p) => p + 1)}
+                className="superficie_card rounded px-3 py-1 font-semibold disabled:opacity-50"
+              >
+                Próxima
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {ativo_para_excluir && (
@@ -582,7 +627,11 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
           data-testid="modal_confirmacao_exclusao"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
         >
-          <div className="superficie_card w-full max-w-md rounded-xl p-6 shadow-xl">
+          <div
+            ref={modal_exclusao_ref}
+            tabIndex={-1}
+            className="superficie_card w-full max-w-md rounded-xl p-6 shadow-xl"
+          >
             <h3 id="titulo_modal_exclusao" className="text-lg font-bold">
               Confirmar exclusão
             </h3>

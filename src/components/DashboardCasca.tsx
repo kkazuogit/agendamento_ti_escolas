@@ -84,7 +84,21 @@ export function DashboardCasca({ perfil, ao_sair }: DashboardCascaProps) {
         return;
       }
 
-      set_agendamentos_hoje((data as unknown as AgendamentoDetalhado[]) || []);
+      set_agendamentos_hoje(
+        (data ?? []).map((item) => ({
+          ...item,
+          status: item.status === 'cancelado' ? 'cancelado' : 'ativo',
+          ativo: item.ativo
+            ? {
+                ...item.ativo,
+                status:
+                  item.ativo.status === 'manutencao' || item.ativo.status === 'inativo'
+                    ? item.ativo.status
+                    : 'disponivel',
+              }
+            : null,
+        })),
+      );
       set_carregando_resumo(false);
     } catch {
       if (!ainda_montado()) return;

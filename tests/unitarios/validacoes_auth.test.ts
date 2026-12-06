@@ -52,6 +52,32 @@ describe('Validações Zod de Autenticação', () => {
     expect(resultado.success).toBe(true);
   });
 
+  it('rejeita senha fraca no cadastro sem letra, sem número ou menor que 8 caracteres', () => {
+    const curta = esquema_cadastro.safeParse({
+      nome: 'Maria Silva',
+      email: 'maria@escola.local',
+      senha: 'Abc123',
+      confirmacao_senha: 'Abc123',
+    });
+    expect(curta.success).toBe(false);
+
+    const sem_numero = esquema_cadastro.safeParse({
+      nome: 'Maria Silva',
+      email: 'maria@escola.local',
+      senha: 'SenhaForte',
+      confirmacao_senha: 'SenhaForte',
+    });
+    expect(sem_numero.success).toBe(false);
+
+    const sem_letra = esquema_cadastro.safeParse({
+      nome: 'Maria Silva',
+      email: 'maria@escola.local',
+      senha: '12345678',
+      confirmacao_senha: '12345678',
+    });
+    expect(sem_letra.success).toBe(false);
+  });
+
   it('valida recuperação de senha', () => {
     expect(esquema_recuperacao_senha.safeParse({ email: 'admin@escola.local' }).success).toBe(true);
     expect(esquema_recuperacao_senha.safeParse({ email: 'sem_arroba' }).success).toBe(false);

@@ -1,0 +1,6 @@
+# Donos de código padrão do repositório
+* @kkazuogit
+
+# Migrações, segurança e CI exigem revisão do mantenedor principal
+/supabase/ @kkazuogit
+/.github/ @kkazuogit
