@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.5...agendamento_ti_escolas-v0.1.6) (2026-12-06)
+
+
+### Features
+
+* adicionar E2E Playwright, lazy loading, ErrorBoundary e CI completo ([#11](https://github.com/kkazuogit/agendamento_ti_escolas/issues/11)) ([e237b67](https://github.com/kkazuogit/agendamento_ti_escolas/commit/e237b67975186efca68fd995baaa75bff7263094))
+
 ## [0.1.5](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.4...agendamento_ti_escolas-v0.1.5) (2026-12-06)
 
 
