@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.9](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.8...agendamento_ti_escolas-v0.1.9) (2026-12-06)
+
+
+### Features
+
+* modulariza instalador Windows em etapas enumeradas ([#29](https://github.com/kkazuogit/agendamento_ti_escolas/issues/29)) ([9bafb4b](https://github.com/kkazuogit/agendamento_ti_escolas/commit/9bafb4b07a75b5060fa24faddc797d673e0e458b))
+
 ## [0.1.8](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.7...agendamento_ti_escolas-v0.1.8) (2026-12-06)
 
 
