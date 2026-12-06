@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 :root {
   --cor_fundo: #f8fafc;
@@ -13,7 +13,7 @@
   --cor_sucesso: #15803d;
 }
 
-html[data-tema="escuro"] {
+html[data-tema='escuro'] {
   --cor_fundo: #0f172a;
   --cor_superficie: #1e293b;
   --cor_texto: #f8fafc;
@@ -26,7 +26,7 @@ html[data-tema="escuro"] {
   --cor_sucesso: #4ade80;
 }
 
-html[data-alto-contraste="true"] {
+html[data-alto-contraste='true'] {
   --cor_fundo: #000000;
   --cor_superficie: #000000;
   --cor_texto: #ffffff;
@@ -39,16 +39,16 @@ html[data-alto-contraste="true"] {
   --cor_sucesso: #00ff88;
 }
 
-html[data-tamanho-fonte="pequeno"] {
+html[data-tamanho-fonte='pequeno'] {
   font-size: 14px;
 }
 
-html[data-tamanho-fonte="normal"],
+html[data-tamanho-fonte='normal'],
 html:not([data-tamanho-fonte]) {
   font-size: 16px;
 }
 
-html[data-tamanho-fonte="grande"] {
+html[data-tamanho-fonte='grande'] {
   font-size: 19px;
 }
 
@@ -56,9 +56,17 @@ body {
   margin: 0;
   background-color: var(--cor_fundo);
   color: var(--cor_texto);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   line-height: 1.5;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .superficie_card {

@@ -1,5 +1,12 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
+export interface RegistroErroTelemetria {
+  timestamp: string;
+  mensagem: string;
+  pilha: string;
+  pilha_componentes?: string;
+}
+
 interface ErrorBoundaryProps {
   children: ReactNode;
 }
@@ -18,7 +25,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryEs
   }
 
   componentDidCatch(erro: Error, info: ErrorInfo) {
-    console.error('Erro inesperado capturado pelo ErrorBoundary:', erro, info);
+    const registro_erro: RegistroErroTelemetria = {
+      timestamp: new Date().toISOString(),
+      mensagem: erro.message || 'Erro desconhecido',
+      pilha: erro.stack || '',
+      pilha_componentes: info.componentStack || undefined,
+    };
+    console.error('Erro inesperado capturado pelo ErrorBoundary:', registro_erro);
   }
 
   ao_recarregar = () => {

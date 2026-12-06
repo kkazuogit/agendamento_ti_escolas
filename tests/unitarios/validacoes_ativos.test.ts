@@ -77,9 +77,6 @@ describe('Validações e Filtros de Ativos', () => {
   });
 
   it('extrai categorias únicas apenas de ativos não excluídos', () => {
-    expect(extrair_categorias_unicas(ATIVOS_EXEMPLO)).toEqual([
-      'Notebook',
-      'Projetor',
-    ]);
+    expect(extrair_categorias_unicas(ATIVOS_EXEMPLO)).toEqual(['Notebook', 'Projetor']);
   });
 });

@@ -53,11 +53,7 @@ describe('Validações Zod de Autenticação', () => {
   });
 
   it('valida recuperação de senha', () => {
-    expect(
-      esquema_recuperacao_senha.safeParse({ email: 'admin@escola.local' }).success,
-    ).toBe(true);
-    expect(
-      esquema_recuperacao_senha.safeParse({ email: 'sem_arroba' }).success,
-    ).toBe(false);
+    expect(esquema_recuperacao_senha.safeParse({ email: 'admin@escola.local' }).success).toBe(true);
+    expect(esquema_recuperacao_senha.safeParse({ email: 'sem_arroba' }).success).toBe(false);
   });
 });

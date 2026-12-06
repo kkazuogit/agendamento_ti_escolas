@@ -68,10 +68,7 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
     };
   }, [carregar_ativos]);
 
-  const categorias_disponiveis = useMemo(
-    () => extrair_categorias_unicas(ativos),
-    [ativos],
-  );
+  const categorias_disponiveis = useMemo(() => extrair_categorias_unicas(ativos), [ativos]);
 
   const ativos_filtrados = useMemo(
     () => filtrar_ativos(ativos, busca, filtro_categoria, filtro_status),
@@ -139,10 +136,7 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
     };
 
     const { error } = ativo_em_edicao
-      ? await cliente_supabase
-          .from('ativos')
-          .update(payload)
-          .eq('id', ativo_em_edicao.id)
+      ? await cliente_supabase.from('ativos').update(payload).eq('id', ativo_em_edicao.id)
       : await cliente_supabase.from('ativos').insert(payload);
 
     set_salvando(false);
@@ -159,9 +153,7 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
     }
 
     set_mensagem_sucesso(
-      ativo_em_edicao
-        ? 'Ativo atualizado com sucesso.'
-        : 'Ativo cadastrado com sucesso.',
+      ativo_em_edicao ? 'Ativo atualizado com sucesso.' : 'Ativo cadastrado com sucesso.',
     );
     set_formulario_aberto(false);
     limpar_formulario();
@@ -304,9 +296,7 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
           noValidate
           className="superficie_card space-y-4 rounded-xl p-6"
         >
-          <h3 className="text-lg font-bold">
-            {ativo_em_edicao ? 'Editar Ativo' : 'Novo Ativo'}
-          </h3>
+          <h3 className="text-lg font-bold">{ativo_em_edicao ? 'Editar Ativo' : 'Novo Ativo'}</h3>
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
@@ -543,9 +533,7 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
                     data-testid={`item_ativo_${ativo.codigo_patrimonio}`}
                     className="border-b borda_padrao last:border-b-0"
                   >
-                    <td className="py-2.5 pr-3 font-mono text-xs">
-                      {ativo.codigo_patrimonio}
-                    </td>
+                    <td className="py-2.5 pr-3 font-mono text-xs">{ativo.codigo_patrimonio}</td>
                     <td className="py-2.5 pr-3 font-medium">{ativo.nome}</td>
                     <td className="py-2.5 pr-3">{ativo.categoria}</td>
                     <td className="py-2.5 pr-3">
@@ -553,9 +541,7 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
                         {ROTULOS_STATUS_ATIVO[ativo.status]}
                       </span>
                     </td>
-                    <td className="py-2.5 pr-3 text-xs texto_suave">
-                      {ativo.observacoes || '—'}
-                    </td>
+                    <td className="py-2.5 pr-3 text-xs texto_suave">{ativo.observacoes || '—'}</td>
                     <td className="py-2.5 text-right">
                       <div className="inline-flex items-center gap-2">
                         <button
@@ -601,10 +587,9 @@ export function ModuloAtivos({ perfil, ao_voltar }: ModuloAtivosProps) {
               Confirmar exclusão
             </h3>
             <p className="texto_suave mt-2 text-sm">
-              Deseja realmente excluir o ativo{' '}
-              <strong>{ativo_para_excluir.nome}</strong> (
-              {ativo_para_excluir.codigo_patrimonio})? Você poderá desfazer esta
-              ação por 5 segundos.
+              Deseja realmente excluir o ativo <strong>{ativo_para_excluir.nome}</strong> (
+              {ativo_para_excluir.codigo_patrimonio})? Você poderá desfazer esta ação por 5
+              segundos.
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button

@@ -126,7 +126,11 @@ export function traduzir_erro_agendamento(mensagem?: string): string {
   if (texto.includes('conflito de horário') || texto.includes('já está agendado')) {
     return 'Conflito de horário: este equipamento já está reservado no intervalo selecionado.';
   }
-  if (texto.includes('indisponível') || texto.includes('manutenção') || texto.includes('excluído')) {
+  if (
+    texto.includes('indisponível') ||
+    texto.includes('manutenção') ||
+    texto.includes('excluído')
+  ) {
     return 'Este equipamento não está disponível para agendamento no momento.';
   }
   if (texto.includes('posterior à data de início')) {
