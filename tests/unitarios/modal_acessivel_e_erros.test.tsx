@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ErrorBoundary } from '../../src/components/ErrorBoundary';
@@ -46,6 +46,7 @@ describe('Modal Acessível, ErrorBoundary e ErroServico', () => {
 
     await usuario.click(screen.getByTestId('btn_abrir'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('btn_primeiro')).toHaveFocus());
 
     const ultimo = screen.getByTestId('btn_ultimo');
     ultimo.focus();
