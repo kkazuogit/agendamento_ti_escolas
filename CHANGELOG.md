@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.5](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.4...agendamento_ti_escolas-v0.1.5) (2026-12-06)
+
+
+### Bug Fixes
+
+* isola sessões e garante limpeza nos testes de integração RLS ([#9](https://github.com/kkazuogit/agendamento_ti_escolas/issues/9)) ([8acc722](https://github.com/kkazuogit/agendamento_ti_escolas/commit/8acc722cfa1abaa86be45de0db77c16812f85efb))
+
 ## [0.1.4](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.3...agendamento_ti_escolas-v0.1.4) (2026-12-06)
 
 
