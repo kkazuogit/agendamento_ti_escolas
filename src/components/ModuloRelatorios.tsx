@@ -7,7 +7,10 @@ import {
   obter_data_local_iso,
   type PeriodoRelatorio,
 } from '../lib/relatorios';
-import { ROTULOS_STATUS_AGENDAMENTO, formatar_data_hora_ptbr } from '../lib/validacoes_agendamentos';
+import {
+  ROTULOS_STATUS_AGENDAMENTO,
+  formatar_data_hora_ptbr,
+} from '../lib/validacoes_agendamentos';
 import type { AgendamentoDetalhado } from '../types/dominio';
 import { DicaInfo } from './DicaInfo';
 
@@ -192,8 +195,7 @@ export function ModuloRelatorios({ ao_voltar }: ModuloRelatoriosProps) {
               />
             </div>
             <div className="texto_suave pb-2 text-xs">
-              Intervalo:{' '}
-              <strong data-testid="texto_intervalo_ativo">{resumo.janela.rotulo}</strong>
+              Intervalo: <strong data-testid="texto_intervalo_ativo">{resumo.janela.rotulo}</strong>
             </div>
           </div>
         </div>
@@ -206,14 +208,20 @@ export function ModuloRelatorios({ ao_voltar }: ModuloRelatoriosProps) {
       ) : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <article className="superficie_card rounded-xl p-4" data-testid="card_total_agendamentos">
+            <article
+              className="superficie_card rounded-xl p-4"
+              data-testid="card_total_agendamentos"
+            >
               <p className="texto_suave text-xs font-semibold uppercase">Total de Agendamentos</p>
               <p data-testid="valor_total_agendamentos" className="mt-2 text-2xl font-bold">
                 {resumo.total_agendamentos}
               </p>
             </article>
 
-            <article className="superficie_card rounded-xl p-4" data-testid="card_agendamentos_ativos">
+            <article
+              className="superficie_card rounded-xl p-4"
+              data-testid="card_agendamentos_ativos"
+            >
               <p className="texto_suave text-xs font-semibold uppercase">Agendamentos Ativos</p>
               <p data-testid="valor_agendamentos_ativos" className="mt-2 text-2xl font-bold">
                 {resumo.total_ativos}

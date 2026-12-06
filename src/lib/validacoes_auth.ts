@@ -1,14 +1,8 @@
 import { z } from 'zod';
 
 export const esquema_login = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, 'Informe o e-mail.')
-    .email('Informe um e-mail válido.'),
-  senha: z
-    .string()
-    .min(6, 'A senha deve ter pelo menos 6 caracteres.'),
+  email: z.string().trim().min(1, 'Informe o e-mail.').email('Informe um e-mail válido.'),
+  senha: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.'),
 });
 
 export const esquema_cadastro = z
@@ -18,18 +12,12 @@ export const esquema_cadastro = z
       .trim()
       .min(3, 'O nome deve ter pelo menos 3 caracteres.')
       .max(120, 'O nome deve ter no máximo 120 caracteres.'),
-    email: z
-      .string()
-      .trim()
-      .min(1, 'Informe o e-mail.')
-      .email('Informe um e-mail válido.'),
+    email: z.string().trim().min(1, 'Informe o e-mail.').email('Informe um e-mail válido.'),
     senha: z
       .string()
       .min(6, 'A senha deve ter pelo menos 6 caracteres.')
       .max(72, 'A senha deve ter no máximo 72 caracteres.'),
-    confirmacao_senha: z
-      .string()
-      .min(1, 'Confirme a senha.'),
+    confirmacao_senha: z.string().min(1, 'Confirme a senha.'),
   })
   .refine((dados) => dados.senha === dados.confirmacao_senha, {
     message: 'As senhas não conferem.',
@@ -37,11 +25,7 @@ export const esquema_cadastro = z
   });
 
 export const esquema_recuperacao_senha = z.object({
-  email: z
-    .string()
-    .trim()
-    .min(1, 'Informe o e-mail.')
-    .email('Informe um e-mail válido.'),
+  email: z.string().trim().min(1, 'Informe o e-mail.').email('Informe um e-mail válido.'),
 });
 
 export type DadosLogin = z.infer<typeof esquema_login>;

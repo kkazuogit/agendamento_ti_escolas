@@ -7,9 +7,7 @@ import {
 } from '../../src/lib/relatorios';
 import type { AgendamentoDetalhado } from '../../src/types/dominio';
 
-function criar_agendamento_mock(
-  parcial: Partial<AgendamentoDetalhado> = {},
-): AgendamentoDetalhado {
+function criar_agendamento_mock(parcial: Partial<AgendamentoDetalhado> = {}): AgendamentoDetalhado {
   return {
     id: 'ag-1',
     ativo_id: 'ativo-1',

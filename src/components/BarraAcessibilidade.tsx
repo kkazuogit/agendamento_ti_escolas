@@ -23,9 +23,7 @@ export function BarraAcessibilidade({
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold">
-            Agendamento de TI — Escolas
-          </span>
+          <span className="text-sm font-semibold">Agendamento de TI — Escolas</span>
           <DicaInfo
             data_testid="dica_acessibilidade"
             titulo="Ajuda sobre acessibilidade"
@@ -33,10 +31,7 @@ export function BarraAcessibilidade({
           />
         </div>
 
-        <nav
-          aria-label="Controles de acessibilidade"
-          className="flex flex-wrap items-center gap-2"
-        >
+        <nav aria-label="Controles de acessibilidade" className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1" role="group" aria-label="Tamanho da fonte">
             <button
               type="button"
@@ -73,11 +68,7 @@ export function BarraAcessibilidade({
           <button
             type="button"
             data-testid="btn_alternar_tema"
-            aria-label={
-              configuracao.tema === 'escuro'
-                ? 'Ativar tema claro'
-                : 'Ativar tema escuro'
-            }
+            aria-label={configuracao.tema === 'escuro' ? 'Ativar tema claro' : 'Ativar tema escuro'}
             aria-pressed={configuracao.tema === 'escuro'}
             onClick={ao_alternar_tema}
             className="superficie_card inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-semibold hover:opacity-80"
@@ -99,9 +90,7 @@ export function BarraAcessibilidade({
             type="button"
             data-testid="btn_alternar_contraste"
             aria-label={
-              configuracao.alto_contraste
-                ? 'Desativar alto contraste'
-                : 'Ativar alto contraste'
+              configuracao.alto_contraste ? 'Desativar alto contraste' : 'Ativar alto contraste'
             }
             aria-pressed={configuracao.alto_contraste}
             onClick={ao_alternar_contraste}

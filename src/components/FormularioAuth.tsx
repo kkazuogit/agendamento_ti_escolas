@@ -103,9 +103,7 @@ export function FormularioAuth({ ao_autenticar }: FormularioAuthProps) {
     }
 
     set_carregando(true);
-    const { error } = await cliente_supabase.auth.resetPasswordForEmail(
-      validacao.data.email,
-    );
+    const { error } = await cliente_supabase.auth.resetPasswordForEmail(validacao.data.email);
     set_carregando(false);
 
     if (error) {
@@ -113,16 +111,11 @@ export function FormularioAuth({ ao_autenticar }: FormularioAuthProps) {
       return;
     }
 
-    set_mensagem_sucesso(
-      'Se o e-mail estiver cadastrado, as instruções foram enviadas.',
-    );
+    set_mensagem_sucesso('Se o e-mail estiver cadastrado, as instruções foram enviadas.');
   }
 
   return (
-    <section
-      aria-labelledby="titulo_autenticacao"
-      className="mx-auto mt-10 max-w-md px-4"
-    >
+    <section aria-labelledby="titulo_autenticacao" className="mx-auto mt-10 max-w-md px-4">
       <div className="superficie_card rounded-xl p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between gap-2">
           <h1 id="titulo_autenticacao" className="text-xl font-bold">
@@ -158,12 +151,7 @@ export function FormularioAuth({ ao_autenticar }: FormularioAuthProps) {
         )}
 
         {modo === 'login' && (
-          <form
-            data-testid="form_login"
-            onSubmit={enviar_login}
-            noValidate
-            className="space-y-4"
-          >
+          <form data-testid="form_login" onSubmit={enviar_login} noValidate className="space-y-4">
             <div>
               <label htmlFor="login_email" className="mb-1 block text-sm font-medium">
                 E-mail
@@ -317,10 +305,7 @@ export function FormularioAuth({ ao_autenticar }: FormularioAuthProps) {
             </div>
 
             <div>
-              <label
-                htmlFor="cadastro_confirmacao"
-                className="mb-1 block text-sm font-medium"
-              >
+              <label htmlFor="cadastro_confirmacao" className="mb-1 block text-sm font-medium">
                 Confirmar senha
               </label>
               <input

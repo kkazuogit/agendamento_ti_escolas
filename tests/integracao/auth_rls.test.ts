@@ -4,11 +4,10 @@ import { criar_cliente_teste, supabase_disponivel } from './helpers_supabase';
 describe.skipIf(!supabase_disponivel)('Integração Auth e RLS (Supabase Local)', () => {
   it('autentica admin@escola.local e lê todos os perfis via RLS', async () => {
     const cliente = criar_cliente_teste();
-    const { data: auth_data, error: erro_login } =
-      await cliente.auth.signInWithPassword({
-        email: 'admin@escola.local',
-        password: 'Admin@123',
-      });
+    const { data: auth_data, error: erro_login } = await cliente.auth.signInWithPassword({
+      email: 'admin@escola.local',
+      password: 'Admin@123',
+    });
 
     expect(erro_login).toBeNull();
     expect(auth_data.user?.email).toBe('admin@escola.local');
@@ -19,18 +18,15 @@ describe.skipIf(!supabase_disponivel)('Integração Auth e RLS (Supabase Local)'
 
     expect(erro_perfis).toBeNull();
     expect(perfis?.length).toBeGreaterThanOrEqual(2);
-    expect(perfis?.find((p) => p.email === 'admin@escola.local')?.perfil).toBe(
-      'admin',
-    );
+    expect(perfis?.find((p) => p.email === 'admin@escola.local')?.perfil).toBe('admin');
   });
 
   it('autentica professor@escola.local, lê apenas próprio perfil e 3 ativos iniciais', async () => {
     const cliente = criar_cliente_teste();
-    const { data: auth_data, error: erro_login } =
-      await cliente.auth.signInWithPassword({
-        email: 'professor@escola.local',
-        password: 'Prof@123',
-      });
+    const { data: auth_data, error: erro_login } = await cliente.auth.signInWithPassword({
+      email: 'professor@escola.local',
+      password: 'Prof@123',
+    });
 
     expect(erro_login).toBeNull();
     expect(auth_data.user?.email).toBe('professor@escola.local');

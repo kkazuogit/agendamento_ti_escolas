@@ -9,12 +9,7 @@ import {
   formatar_data_hora_ptbr,
   traduzir_erro_agendamento,
 } from '../lib/validacoes_agendamentos';
-import type {
-  AgendamentoDetalhado,
-  Ativo,
-  DadosPerfil,
-  StatusAgendamento,
-} from '../types/dominio';
+import type { AgendamentoDetalhado, Ativo, DadosPerfil, StatusAgendamento } from '../types/dominio';
 import { DicaInfo } from './DicaInfo';
 
 interface ModuloAgendamentosProps {
@@ -45,8 +40,9 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
 
   const [agendamento_para_cancelar, set_agendamento_para_cancelar] =
     useState<AgendamentoDetalhado | null>(null);
-  const [agendamento_desfazer, set_agendamento_desfazer] =
-    useState<AgendamentoDetalhado | null>(null);
+  const [agendamento_desfazer, set_agendamento_desfazer] = useState<AgendamentoDetalhado | null>(
+    null,
+  );
   const timer_desfazer_ref = useRef<number | null>(null);
 
   const carregar_dados = useCallback(async () => {
@@ -56,7 +52,9 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
     const [res_ativos, res_agendamentos] = await Promise.all([
       cliente_supabase
         .from('ativos')
-        .select('id, nome, codigo_patrimonio, categoria, status, observacoes, excluido_em, criado_em')
+        .select(
+          'id, nome, codigo_patrimonio, categoria, status, observacoes, excluido_em, criado_em',
+        )
         .eq('status', 'disponivel')
         .is('excluido_em', null)
         .order('nome', { ascending: true }),
@@ -92,15 +90,7 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
   }, [carregar_dados]);
 
   const agendamentos_filtrados = useMemo(
-    () =>
-      filtrar_agendamentos(
-        agendamentos,
-        escopo,
-        perfil.id,
-        filtro_status,
-        busca,
-        filtro_data,
-      ),
+    () => filtrar_agendamentos(agendamentos, escopo, perfil.id, filtro_status, busca, filtro_data),
     [agendamentos, escopo, perfil.id, filtro_status, busca, filtro_data],
   );
 
@@ -451,7 +441,10 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
           </div>
 
           <div>
-            <label htmlFor="input_filtro_data_agendamento" className="mb-1 block text-xs font-semibold">
+            <label
+              htmlFor="input_filtro_data_agendamento"
+              className="mb-1 block text-xs font-semibold"
+            >
               Data específica
             </label>
             <input
@@ -475,7 +468,10 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table data-testid="tabela_agendamentos" className="w-full border-collapse text-left text-sm">
+            <table
+              data-testid="tabela_agendamentos"
+              className="w-full border-collapse text-left text-sm"
+            >
               <thead>
                 <tr className="border-b borda_padrao">
                   <th className="py-2 pr-3 font-semibold">Equipamento</th>
@@ -499,9 +495,7 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
                       className="border-b borda_padrao"
                     >
                       <td className="py-2.5 pr-3">
-                        <div className="font-medium">
-                          {item.ativo?.nome ?? 'Equipamento'}
-                        </div>
+                        <div className="font-medium">{item.ativo?.nome ?? 'Equipamento'}</div>
                         <div className="texto_suave text-xs font-mono">
                           {item.ativo?.codigo_patrimonio ?? ''}
                         </div>
@@ -516,9 +510,7 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
                         <div className="font-medium">{item.local_uso}</div>
                         <div className="texto_suave text-xs">{item.finalidade}</div>
                       </td>
-                      <td className="py-2.5 pr-3">
-                        {item.usuario?.nome ?? 'Usuário'}
-                      </td>
+                      <td className="py-2.5 pr-3">{item.usuario?.nome ?? 'Usuário'}</td>
                       <td className="py-2.5 pr-3">
                         <span className="rounded border borda_padrao px-2 py-0.5 text-xs font-semibold">
                           {ROTULOS_STATUS_AGENDAMENTO[item.status]}
@@ -596,7 +588,8 @@ export function ModuloAgendamentos({ perfil, ao_voltar }: ModuloAgendamentosProp
           className="fixed right-4 bottom-4 z-50 flex items-center gap-3 rounded-lg bg-slate-900 px-4 py-3 text-sm text-white shadow-lg"
         >
           <span>
-            Agendamento de <strong>{agendamento_desfazer.ativo?.nome ?? 'equipamento'}</strong> cancelado.
+            Agendamento de <strong>{agendamento_desfazer.ativo?.nome ?? 'equipamento'}</strong>{' '}
+            cancelado.
           </span>
           <button
             type="button"

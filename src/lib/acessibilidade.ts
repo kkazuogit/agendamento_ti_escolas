@@ -18,10 +18,7 @@ export const CONFIGURACAO_A11Y_PADRAO: ConfiguracaoAcessibilidade = {
 
 const ORDEM_FONTES: TamanhoFonte[] = ['pequeno', 'normal', 'grande'];
 
-export function ajustar_tamanho_fonte(
-  atual: TamanhoFonte,
-  direcao: DirecaoFonte,
-): TamanhoFonte {
+export function ajustar_tamanho_fonte(atual: TamanhoFonte, direcao: DirecaoFonte): TamanhoFonte {
   if (direcao === 'padrao') {
     return 'normal';
   }
@@ -45,8 +42,7 @@ export function carregar_configuracao_a11y(): ConfiguracaoAcessibilidade {
     const tamanho_valido = ORDEM_FONTES.includes(lido.tamanho_fonte as TamanhoFonte)
       ? (lido.tamanho_fonte as TamanhoFonte)
       : 'normal';
-    const tema_valido: TemaVisual =
-      lido.tema === 'escuro' ? 'escuro' : 'claro';
+    const tema_valido: TemaVisual = lido.tema === 'escuro' ? 'escuro' : 'claro';
     return {
       tamanho_fonte: tamanho_valido,
       tema: tema_valido,
@@ -57,18 +53,14 @@ export function carregar_configuracao_a11y(): ConfiguracaoAcessibilidade {
   }
 }
 
-export function salvar_configuracao_a11y(
-  config: ConfiguracaoAcessibilidade,
-): void {
+export function salvar_configuracao_a11y(config: ConfiguracaoAcessibilidade): void {
   if (typeof window === 'undefined' || !window.localStorage) {
     return;
   }
   window.localStorage.setItem(CHAVE_STORAGE_A11Y, JSON.stringify(config));
 }
 
-export function aplicar_configuracao_a11y(
-  config: ConfiguracaoAcessibilidade,
-): void {
+export function aplicar_configuracao_a11y(config: ConfiguracaoAcessibilidade): void {
   if (typeof document === 'undefined') {
     return;
   }
