@@ -1,7 +1,7 @@
 # PRD — Sistema de Agendamento de TI Escolar
 
 ## 1. Objetivo e Perfis de Acesso
-Aplicação web para gerenciamento e agendamento de equipamentos de TI em instituições escolares, compatível com macOS (OrbStack) e Windows (Docker Desktop + PowerShell) para testes E2E com TestSprite.
+Aplicação web para gerenciamento e agendamento de equipamentos de TI em instituições escolares, compatível com macOS (OrbStack) e Windows (Docker Desktop + PowerShell) para testes E2E com Playwright.
 - **`admin`**: acesso total (autenticação, dashboard, CRUD de ativos, agendamentos próprios/terceiros e relatórios).
 - **`usuario`**: acesso a autenticação, dashboard, visualização de ativos disponíveis, criação/cancelamento dos próprios agendamentos e relatórios.
 
@@ -28,4 +28,4 @@ Aplicação web para gerenciamento e agendamento de equipamentos de TI em instit
 ## 3. Requisitos Transversais
 - **Usabilidade:** feedbacks visuais (loading/erro/sucesso) e ícones de dica ("i") com tooltip nos campos e regras críticas.
 - **Acessibilidade (A11y):** barra discreta no topo (`A-`, `A`, `A+`, tema claro/escuro e alto contraste), navegação por teclado e `aria-label`.
-- **TestSprite:** todos os elementos interativos com `data-testid` estável em `snake_case`; `supabase/seed.sql` determinístico (`admin@escola.local`, `professor@escola.local`, 3 ativos).
+- **E2E (Playwright):** todos os elementos interativos com `data-testid` estável em `snake_case`; `supabase/seed.sql` determinístico (`admin@escola.local`, `professor@escola.local`, 3 ativos).
