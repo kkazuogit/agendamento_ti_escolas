@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Calendar, FileSpreadsheet, Laptop, LogOut, ArrowLeft } from 'lucide-react';
-import type { DadosPerfil, ModuloSistema } from '../types/dominio';
+import { cliente_supabase } from '../lib/supabase';
+import { formatar_data_hora_ptbr } from '../lib/validacoes_agendamentos';
+import type { AgendamentoDetalhado, DadosPerfil, ModuloSistema } from '../types/dominio';
 import { DicaInfo } from './DicaInfo';
+import { ModuloAgendamentos } from './ModuloAgendamentos';
 import { ModuloAtivos } from './ModuloAtivos';
 
 interface DashboardCascaProps {
@@ -11,7 +14,40 @@ interface DashboardCascaProps {
 
 export function DashboardCasca({ perfil, ao_sair }: DashboardCascaProps) {
   const [modulo_ativo, set_modulo_ativo] = useState<ModuloSistema>('inicio');
+  const [agendamentos_hoje, set_agendamentos_hoje] = useState<AgendamentoDetalhado[]>([]);
+  const [carregando_resumo, set_carregando_resumo] = useState(true);
   const eh_admin = perfil.perfil === 'admin';
+
+  const carregar_resumo_hoje = useCallback(async () => {
+    set_carregando_resumo(true);
+    const inicio_dia = new Date();
+    inicio_dia.setHours(0, 0, 0, 0);
+    const fim_dia = new Date();
+    fim_dia.setHours(23, 59, 59, 999);
+
+    const { data } = await cliente_supabase
+      .from('agendamentos')
+      .select(
+        `
+        id, ativo_id, usuario_id, data_inicio, data_fim, local_uso, finalidade, status, cancelado_em, excluido_em, criado_em,
+        ativo:ativos(id, nome, codigo_patrimonio, categoria, status)
+      `,
+      )
+      .eq('status', 'ativo')
+      .is('excluido_em', null)
+      .lt('data_inicio', fim_dia.toISOString())
+      .gt('data_fim', inicio_dia.toISOString())
+      .order('data_inicio', { ascending: true });
+
+    set_agendamentos_hoje((data as unknown as AgendamentoDetalhado[]) || []);
+    set_carregando_resumo(false);
+  }, []);
+
+  useEffect(() => {
+    if (modulo_ativo === 'inicio') {
+      void carregar_resumo_hoje();
+    }
+  }, [modulo_ativo, carregar_resumo_hoje]);
 
   return (
     <section
@@ -48,7 +84,8 @@ export function DashboardCasca({ perfil, ao_sair }: DashboardCascaProps) {
       </div>
 
       {modulo_ativo === 'inicio' ? (
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="space-y-6">
+          <div className="grid gap-6 md:grid-cols-3">
           {eh_admin && (
             <article
               data-testid="card_modulo_ativos"
@@ -134,9 +171,55 @@ export function DashboardCasca({ perfil, ao_sair }: DashboardCascaProps) {
               Acessar Relatórios
             </button>
           </article>
+          </div>
+
+          <section
+            data-testid="resumo_agendamentos_hoje"
+            className="superficie_card rounded-xl p-5"
+            aria-labelledby="titulo_resumo_hoje"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h2 id="titulo_resumo_hoje" className="text-lg font-bold">
+                Agendamentos de Hoje
+              </h2>
+              <span
+                data-testid="contador_agendamentos_hoje"
+                className="rounded border borda_padrao px-2.5 py-0.5 text-xs font-semibold"
+              >
+                {agendamentos_hoje.length} ativo(s)
+              </span>
+            </div>
+
+            {carregando_resumo ? (
+              <p className="texto_suave text-sm">Carregando resumo do dia...</p>
+            ) : agendamentos_hoje.length === 0 ? (
+              <p data-testid="resumo_agendamentos_vazio" className="texto_suave text-sm">
+                Nenhum agendamento previsto para hoje.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-200/60 text-sm">
+                {agendamentos_hoje.slice(0, 5).map((item) => (
+                  <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <div>
+                      <span className="font-semibold">{item.ativo?.nome ?? 'Equipamento'}</span>
+                      <span className="texto_suave ml-2 text-xs">({item.local_uso})</span>
+                    </div>
+                    <span className="texto_suave text-xs">
+                      {formatar_data_hora_ptbr(item.data_inicio)} — {formatar_data_hora_ptbr(item.data_fim)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       ) : modulo_ativo === 'ativos' ? (
         <ModuloAtivos
+          perfil={perfil}
+          ao_voltar={() => set_modulo_ativo('inicio')}
+        />
+      ) : modulo_ativo === 'agendamentos' ? (
+        <ModuloAgendamentos
           perfil={perfil}
           ao_voltar={() => set_modulo_ativo('inicio')}
         />
