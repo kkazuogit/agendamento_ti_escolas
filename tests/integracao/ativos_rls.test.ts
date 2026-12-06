@@ -1,27 +1,11 @@
-import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
+import { criar_cliente_teste, supabase_disponivel } from './helpers_supabase';
 
-const URL_SUPABASE = process.env.VITE_SUPABASE_URL || 'http://127.0.0.1:54321';
-const CHAVE_ANON =
-  process.env.VITE_SUPABASE_ANON_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0';
-
-async function supabase_online(): Promise<boolean> {
-  try {
-    const resposta = await fetch(`${URL_SUPABASE}/auth/v1/health`);
-    return resposta.ok;
-  } catch {
-    return false;
-  }
-}
-
-describe('Integração Ativos — CRUD Admin, Soft-Delete e RLS (Supabase Local)', () => {
+describe.skipIf(!supabase_disponivel)(
+  'Integração Ativos — CRUD Admin, Soft-Delete e RLS (Supabase Local)',
+  () => {
   it('admin cria, edita, faz soft-delete e restaura um ativo; rejeita patrimônio duplicado', async () => {
-    if (!(await supabase_online())) {
-      return;
-    }
-
-    const cliente = createClient(URL_SUPABASE, CHAVE_ANON);
+    const cliente = criar_cliente_teste();
     const { error: erro_login } = await cliente.auth.signInWithPassword({
       email: 'admin@escola.local',
       password: 'Admin@123',
@@ -90,11 +74,7 @@ describe('Integração Ativos — CRUD Admin, Soft-Delete e RLS (Supabase Local)
   });
 
   it('professor (usuario) é bloqueado pelo RLS ao tentar criar, editar ou excluir ativo', async () => {
-    if (!(await supabase_online())) {
-      return;
-    }
-
-    const cliente = createClient(URL_SUPABASE, CHAVE_ANON);
+    const cliente = criar_cliente_teste();
     const { error: erro_login } = await cliente.auth.signInWithPassword({
       email: 'professor@escola.local',
       password: 'Prof@123',

@@ -1,36 +1,15 @@
-import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import { agregar_metricas_relatorio, gerar_csv_relatorio } from '../../src/lib/relatorios';
 import type { AgendamentoDetalhado } from '../../src/types/dominio';
-
-const URL_SUPABASE = process.env.VITE_SUPABASE_URL || 'http://127.0.0.1:54321';
-const CHAVE_ANON =
-  process.env.VITE_SUPABASE_ANON_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0';
+import { criar_cliente_teste, supabase_disponivel } from './helpers_supabase';
 
 const ATIVO_NOTEBOOK_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1';
 const ATIVO_PROJETOR_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2';
 
-function criar_cliente_teste() {
-  return createClient(URL_SUPABASE, CHAVE_ANON, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
-
-async function supabase_online(): Promise<boolean> {
-  try {
-    const resposta = await fetch(`${URL_SUPABASE}/auth/v1/health`);
-    return resposta.ok;
-  } catch {
-    return false;
-  }
-}
-
-describe('Integração Relatórios — Agregação Real no Supabase Local', () => {
+describe.skipIf(!supabase_disponivel)(
+  'Integração Relatórios — Agregação Real no Supabase Local',
+  () => {
   it('agrega corretamente ativos do seed e agendamentos ativos/cancelados no período filtrado', async () => {
-    if (!(await supabase_online())) {
-      return;
-    }
 
     const cliente_admin = criar_cliente_teste();
     const { data: auth_admin, error: erro_admin } = await cliente_admin.auth.signInWithPassword({

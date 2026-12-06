@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { BarraAcessibilidade } from './components/BarraAcessibilidade';
 import { DashboardCasca } from './components/DashboardCasca';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { FormularioAuth } from './components/FormularioAuth';
 import {
   ajustar_tamanho_fonte,
@@ -103,15 +104,17 @@ export function App() {
       />
 
       <main id="conteudo_principal">
-        {carregando_sessao ? (
-          <p className="p-8 text-center text-sm texto_suave" role="status">
-            Carregando sessão...
-          </p>
-        ) : perfil ? (
-          <DashboardCasca perfil={perfil} ao_sair={ao_sair} />
-        ) : (
-          <FormularioAuth ao_autenticar={carregar_perfil_atual} />
-        )}
+        <ErrorBoundary>
+          {carregando_sessao ? (
+            <p className="p-8 text-center text-sm texto_suave" role="status">
+              Carregando sessão...
+            </p>
+          ) : perfil ? (
+            <DashboardCasca perfil={perfil} ao_sair={ao_sair} />
+          ) : (
+            <FormularioAuth ao_autenticar={carregar_perfil_atual} />
+          )}
+        </ErrorBoundary>
       </main>
     </div>
   );
