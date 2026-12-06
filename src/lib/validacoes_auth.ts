@@ -15,8 +15,10 @@ export const esquema_cadastro = z
     email: z.string().trim().min(1, 'Informe o e-mail.').email('Informe um e-mail válido.'),
     senha: z
       .string()
-      .min(6, 'A senha deve ter pelo menos 6 caracteres.')
-      .max(72, 'A senha deve ter no máximo 72 caracteres.'),
+      .min(8, 'A senha deve ter pelo menos 8 caracteres.')
+      .max(72, 'A senha deve ter no máximo 72 caracteres.')
+      .regex(/[A-Za-zÀ-ÿ]/, 'A senha deve conter pelo menos uma letra.')
+      .regex(/\d/, 'A senha deve conter pelo menos um número.'),
     confirmacao_senha: z.string().min(1, 'Confirme a senha.'),
   })
   .refine((dados) => dados.senha === dados.confirmacao_senha, {

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from '../types/supabase';
 
 const eh_ambiente_local = import.meta.env.DEV || import.meta.env.MODE === 'test';
 const url_supabase =
@@ -15,4 +16,4 @@ if (import.meta.env.PROD && import.meta.env.MODE !== 'test') {
   }
 }
 
-export const cliente_supabase = createClient(url_supabase, chave_anon_supabase);
+export const cliente_supabase = createClient<Database>(url_supabase, chave_anon_supabase);

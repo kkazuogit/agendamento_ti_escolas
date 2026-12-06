@@ -51,7 +51,22 @@ export function ModuloRelatorios({ ao_voltar }: ModuloRelatoriosProps) {
     if (error) {
       set_erro_geral('Não foi possível carregar os dados para o relatório.');
     } else {
-      set_agendamentos((data as unknown as AgendamentoDetalhado[]) || []);
+      set_agendamentos(
+        (data ?? []).map((item) => ({
+          ...item,
+          status: item.status === 'cancelado' ? 'cancelado' : 'ativo',
+          ativo: item.ativo
+            ? {
+                ...item.ativo,
+                status:
+                  item.ativo.status === 'manutencao' || item.ativo.status === 'inativo'
+                    ? item.ativo.status
+                    : 'disponivel',
+              }
+            : null,
+          usuario: item.usuario ?? null,
+        })),
+      );
     }
     set_carregando(false);
   }, []);

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Info } from 'lucide-react';
 
 interface DicaInfoProps {
@@ -10,6 +10,19 @@ interface DicaInfoProps {
 export function DicaInfo({ texto, titulo = 'Mais informações', data_testid }: DicaInfoProps) {
   const [aberta, set_aberta] = useState(false);
   const id_tooltip = useId();
+
+  useEffect(() => {
+    if (!aberta) return;
+    function ao_pressionar_tecla(evento: KeyboardEvent) {
+      if (evento.key === 'Escape') {
+        set_aberta(false);
+      }
+    }
+    window.addEventListener('keydown', ao_pressionar_tecla);
+    return () => {
+      window.removeEventListener('keydown', ao_pressionar_tecla);
+    };
+  }, [aberta]);
 
   return (
     <span className="relative inline-flex items-center">

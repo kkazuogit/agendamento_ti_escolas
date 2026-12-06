@@ -26,11 +26,14 @@ jobs:
       - name: Auditar dependências de produção
         run: npm audit --omit=dev --audit-level=critical
 
+      - name: Verificar formatação com Prettier
+        run: npm run format:check
+
       - name: Executar ESLint
         run: npm run lint
 
-      - name: Executar testes unitários
-        run: npm test
+      - name: Executar testes unitários com cobertura
+        run: npm test -- --coverage
 
       - name: Gerar build de produção
         run: npm run build
@@ -69,6 +72,29 @@ jobs:
       - name: Encerrar Supabase local
         if: always()
         run: npx supabase stop
+
+  analise_estatica:
+    name: Análise Estática (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Inicializar CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Analisar com CodeQL
+        uses: github/codeql-action/analyze@v3
 
   e2e:
     needs: verificar
@@ -113,3 +139,26 @@ jobs:
       - name: Encerrar Supabase local
         if: always()
         run: npx supabase stop
+
+  analise_estatica:
+    name: Análise Estática (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Inicializar CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Analisar com CodeQL
+        uses: github/codeql-action/analyze@v3

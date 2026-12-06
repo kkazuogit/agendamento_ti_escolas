@@ -1,9 +1,35 @@
-import { describe, expect, it } from 'vitest';
-import { criar_cliente_teste, supabase_disponivel } from './helpers_supabase';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  criar_cliente_teste,
+  garantir_supabase_disponivel,
+  permitir_skip_integracao,
+  supabase_disponivel,
+} from './helpers_supabase';
 
-describe.skipIf(!supabase_disponivel)(
+describe.skipIf(!supabase_disponivel && permitir_skip_integracao)(
   'Integração Ativos — CRUD Admin, Soft-Delete e RLS (Supabase Local)',
   () => {
+    let ids_ativos_criados: string[] = [];
+
+    beforeAll(() => {
+      garantir_supabase_disponivel();
+    });
+
+    beforeEach(() => {
+      ids_ativos_criados = [];
+    });
+
+    afterEach(async () => {
+      if (!supabase_disponivel || ids_ativos_criados.length === 0) return;
+      const cliente = criar_cliente_teste();
+      const { error } = await cliente.auth.signInWithPassword({
+        email: 'admin@escola.local',
+        password: 'Admin@123',
+      });
+      if (!error) {
+        await cliente.from('ativos').delete().in('id', ids_ativos_criados);
+      }
+    });
     it('admin cria, edita, faz soft-delete e restaura um ativo; rejeita patrimônio duplicado', async () => {
       const cliente = criar_cliente_teste();
       const { error: erro_login } = await cliente.auth.signInWithPassword({
@@ -28,6 +54,7 @@ describe.skipIf(!supabase_disponivel)(
 
       expect(erro_criacao).toBeNull();
       expect(criado?.codigo_patrimonio).toBe(codigo_teste);
+      if (criado?.id) ids_ativos_criados.push(criado.id);
 
       const { error: erro_duplicado } = await cliente.from('ativos').insert({
         nome: 'Duplicado',
@@ -69,8 +96,6 @@ describe.skipIf(!supabase_disponivel)(
         .eq('id', criado.id)
         .single();
       expect(restaurado?.status).toBe('manutencao');
-
-      await cliente.from('ativos').delete().eq('id', criado.id);
     });
 
     it('professor (usuario) é bloqueado pelo RLS ao tentar criar, editar ou excluir ativo', async () => {

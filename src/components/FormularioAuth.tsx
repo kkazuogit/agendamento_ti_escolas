@@ -10,6 +10,25 @@ import { DicaInfo } from './DicaInfo';
 
 type ModoAuth = 'login' | 'cadastro' | 'recuperacao';
 
+function traduzir_erro_cadastro(erro: { code?: string; message?: string }): string {
+  const codigo = (erro.code || '').toLowerCase();
+  const mensagem = (erro.message || '').toLowerCase();
+
+  if (codigo === 'user_already_exists' || mensagem.includes('already registered')) {
+    return 'Este e-mail já está cadastrado. Tente fazer login ou recuperar a senha.';
+  }
+  if (codigo === 'weak_password' || mensagem.includes('password')) {
+    return 'A senha não atende aos requisitos mínimos de segurança.';
+  }
+  if (codigo === 'invalid_email' || mensagem.includes('invalid email')) {
+    return 'Informe um endereço de e-mail válido.';
+  }
+  if (codigo.includes('rate_limit') || mensagem.includes('rate limit')) {
+    return 'Muitas tentativas em sequência. Aguarde alguns instantes e tente novamente.';
+  }
+  return 'Não foi possível concluir o cadastro. Verifique os dados e tente novamente.';
+}
+
 interface FormularioAuthProps {
   ao_autenticar: () => void;
 }
@@ -82,7 +101,7 @@ export function FormularioAuth({ ao_autenticar }: FormularioAuthProps) {
     set_carregando(false);
 
     if (error) {
-      set_erros({ geral: error.message || 'Não foi possível concluir o cadastro.' });
+      set_erros({ geral: traduzir_erro_cadastro(error) });
       return;
     }
 
@@ -284,7 +303,7 @@ export function FormularioAuth({ ao_autenticar }: FormularioAuthProps) {
                 <DicaInfo
                   data_testid="dica_senha_cadastro"
                   titulo="Regras da senha"
-                  texto="A senha deve conter no mínimo 6 e no máximo 72 caracteres."
+                  texto="A senha deve conter no mínimo 8 e no máximo 72 caracteres, com pelo menos uma letra e um número."
                 />
               </div>
               <input
