@@ -12,11 +12,14 @@ Sistema web para controle de ativos de TI, agendamento sem conflito de horário 
 
 1. Dê duplo clique em **`instalar_windows.cmd`** na raiz do projeto (ou baixe-o avulso junto ao repositório).
 2. Aceite a solicitação de **Administrador (UAC)**.
-3. O instalador (`scripts/instalar_windows.ps1`) é idempotente e executa automaticamente:
-   - Habilitação de **WSL2** e instalação de **Git**, **Node.js 22 LTS** e **Docker Desktop** via `winget` (se ausentes).
-   - Pausa segura caso o Windows precise ser reiniciado após habilitar WSL2/Docker; após reiniciar, execute `instalar_windows.cmd` novamente.
-   - Clone automático do repositório em `%USERPROFILE%\agendamento_ti_escolas` caso o script seja executado fora da pasta do projeto.
-   - Criação do `.env` a partir de `.env.example`, `npm ci`, espera pelo Docker daemon, `npx supabase start`, `npm run reset` e abertura de `http://localhost:5173`.
+3. O instalador (`scripts/instalar_windows.ps1`) é idempotente, grava logs em `logs/` e mantém a janela aberta ao final ou em caso de erro. Ele executa em sequência os scripts enumerados de `scripts/`:
+   - `01_diagnostico_windows.ps1` — Diagnóstico do ambiente (Windows, UAC, `winget`, WSL2, Git, Node, Docker).
+   - `02_habilitar_wsl2.ps1` — Habilitação do **WSL2** (com pausa segura se exigir reinicialização).
+   - `03_instalar_prerequisitos.ps1` — Instalação de **Git**, **Node.js LTS** e **Docker Desktop** via `winget`.
+   - `04_configurar_projeto.ps1` — Localização/clone do repositório, criação do `.env` e `npm ci`.
+   - `05_subir_supabase.ps1` — Espera pelo Docker daemon, `npx supabase start` e `npm run reset`.
+   - `06_iniciar_aplicacao.ps1` — Abertura de `http://localhost:5173` e execução de `npm run dev`.
+4. Se preferir validar passo a passo, execute qualquer script `scripts/0X_*.ps1` individualmente via PowerShell (`powershell -ExecutionPolicy Bypass -File scripts\01_diagnostico_windows.ps1`) ou retome a partir de uma etapa com `scripts\instalar_windows.ps1 -EtapaInicial 4`.
 
 ## Onboarding Manual (macOS e Windows 11 Pro)
 
