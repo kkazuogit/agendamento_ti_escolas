@@ -11,6 +11,12 @@ const CHAVE_ANON =
 const ATIVO_NOTEBOOK_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1';
 const ATIVO_PROJETOR_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2';
 
+function criar_cliente_teste() {
+  return createClient(URL_SUPABASE, CHAVE_ANON, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 async function supabase_online(): Promise<boolean> {
   try {
     const resposta = await fetch(`${URL_SUPABASE}/auth/v1/health`);
@@ -26,7 +32,7 @@ describe('Integração Relatórios — Agregação Real no Supabase Local', () =
       return;
     }
 
-    const cliente_admin = createClient(URL_SUPABASE, CHAVE_ANON);
+    const cliente_admin = criar_cliente_teste();
     const { data: auth_admin, error: erro_admin } = await cliente_admin.auth.signInWithPassword({
       email: 'admin@escola.local',
       password: 'Admin@123',
@@ -34,7 +40,7 @@ describe('Integração Relatórios — Agregação Real no Supabase Local', () =
     expect(erro_admin).toBeNull();
     const admin_id = auth_admin.user!.id;
 
-    const cliente_prof = createClient(URL_SUPABASE, CHAVE_ANON);
+    const cliente_prof = criar_cliente_teste();
     const { data: auth_prof, error: erro_prof } = await cliente_prof.auth.signInWithPassword({
       email: 'professor@escola.local',
       password: 'Prof@123',

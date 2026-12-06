@@ -8,6 +8,12 @@ const CHAVE_ANON =
 
 const ATIVO_DISPONIVEL_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1';
 
+function criar_cliente_teste() {
+  return createClient(URL_SUPABASE, CHAVE_ANON, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 async function supabase_online(): Promise<boolean> {
   try {
     const resposta = await fetch(`${URL_SUPABASE}/auth/v1/health`);
@@ -23,7 +29,7 @@ describe('Integração Agendamentos — Conflito no Banco, Manutenção e RLS (S
       return;
     }
 
-    const cliente_admin = createClient(URL_SUPABASE, CHAVE_ANON);
+    const cliente_admin = criar_cliente_teste();
     const { data: auth_admin, error: erro_login } = await cliente_admin.auth.signInWithPassword({
       email: 'admin@escola.local',
       password: 'Admin@123',
@@ -115,7 +121,7 @@ describe('Integração Agendamentos — Conflito no Banco, Manutenção e RLS (S
       return;
     }
 
-    const cliente_admin = createClient(URL_SUPABASE, CHAVE_ANON);
+    const cliente_admin = criar_cliente_teste();
     const { data: auth_admin } = await cliente_admin.auth.signInWithPassword({
       email: 'admin@escola.local',
       password: 'Admin@123',
@@ -136,51 +142,63 @@ describe('Integração Agendamentos — Conflito no Banco, Manutenção e RLS (S
 
     expect(erro_ativo).toBeNull();
 
-    const { error: erro_ag_manutencao } = await cliente_admin.from('agendamentos').insert({
-      ativo_id: ativo_manutencao!.id,
-      usuario_id: admin_id,
-      data_inicio: '2027-05-11T08:00:00.000Z',
-      data_fim: '2027-05-11T09:00:00.000Z',
-      local_uso: 'Laboratório',
-      finalidade: 'Deve falhar por manutenção',
-      status: 'ativo',
-    });
-
-    expect(erro_ag_manutencao).not.toBeNull();
-    expect(erro_ag_manutencao?.message.toLowerCase()).toContain('indisponível');
-
-    const { data: ag_admin, error: erro_ag_admin } = await cliente_admin
+    await cliente_admin
       .from('agendamentos')
-      .insert({
-        ativo_id: ATIVO_DISPONIVEL_ID,
+      .delete()
+      .eq('ativo_id', ATIVO_DISPONIVEL_ID)
+      .eq('data_inicio', '2027-05-12T14:00:00.000Z');
+
+    let ag_admin_id: string | undefined;
+    try {
+      const { error: erro_ag_manutencao } = await cliente_admin.from('agendamentos').insert({
+        ativo_id: ativo_manutencao!.id,
         usuario_id: admin_id,
-        data_inicio: '2027-05-12T14:00:00.000Z',
-        data_fim: '2027-05-12T15:00:00.000Z',
-        local_uso: 'Auditório',
-        finalidade: 'Reserva do administrador',
+        data_inicio: '2027-05-11T08:00:00.000Z',
+        data_fim: '2027-05-11T09:00:00.000Z',
+        local_uso: 'Laboratório',
+        finalidade: 'Deve falhar por manutenção',
         status: 'ativo',
-      })
-      .select()
-      .single();
+      });
 
-    expect(erro_ag_admin).toBeNull();
+      expect(erro_ag_manutencao).not.toBeNull();
+      expect(erro_ag_manutencao?.message.toLowerCase()).toContain('indisponível');
 
-    const cliente_prof = createClient(URL_SUPABASE, CHAVE_ANON);
-    const { error: erro_login_prof } = await cliente_prof.auth.signInWithPassword({
-      email: 'professor@escola.local',
-      password: 'Prof@123',
-    });
-    expect(erro_login_prof).toBeNull();
+      const { data: ag_admin, error: erro_ag_admin } = await cliente_admin
+        .from('agendamentos')
+        .insert({
+          ativo_id: ATIVO_DISPONIVEL_ID,
+          usuario_id: admin_id,
+          data_inicio: '2027-05-12T14:00:00.000Z',
+          data_fim: '2027-05-12T15:00:00.000Z',
+          local_uso: 'Auditório',
+          finalidade: 'Reserva do administrador',
+          status: 'ativo',
+        })
+        .select()
+        .single();
 
-    const { data: atualizado_por_prof } = await cliente_prof
-      .from('agendamentos')
-      .update({ status: 'cancelado', cancelado_em: new Date().toISOString() })
-      .eq('id', ag_admin!.id)
-      .select();
+      expect(erro_ag_admin).toBeNull();
+      ag_admin_id = ag_admin?.id;
 
-    expect(atualizado_por_prof ?? []).toHaveLength(0);
+      const cliente_prof = criar_cliente_teste();
+      const { error: erro_login_prof } = await cliente_prof.auth.signInWithPassword({
+        email: 'professor@escola.local',
+        password: 'Prof@123',
+      });
+      expect(erro_login_prof).toBeNull();
 
-    await cliente_admin.from('agendamentos').delete().eq('id', ag_admin!.id);
-    await cliente_admin.from('ativos').delete().eq('id', ativo_manutencao!.id);
+      const { data: atualizado_por_prof } = await cliente_prof
+        .from('agendamentos')
+        .update({ status: 'cancelado', cancelado_em: new Date().toISOString() })
+        .eq('id', ag_admin!.id)
+        .select();
+
+      expect(atualizado_por_prof ?? []).toHaveLength(0);
+    } finally {
+      if (ag_admin_id) {
+        await cliente_admin.from('agendamentos').delete().eq('id', ag_admin_id);
+      }
+      await cliente_admin.from('ativos').delete().eq('id', ativo_manutencao!.id);
+    }
   });
 });
