@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.3...agendamento_ti_escolas-v0.1.4) (2026-12-06)
+
+
+### Features
+
+* implementa módulo de relatórios, exportação CSV segura e testes da sprint 4 ([#7](https://github.com/kkazuogit/agendamento_ti_escolas/issues/7)) ([e016c24](https://github.com/kkazuogit/agendamento_ti_escolas/commit/e016c2446bb897326aadea068bbd97122a6bc677))
+
 ## [0.1.3](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.2...agendamento_ti_escolas-v0.1.3) (2026-12-06)
 
 
