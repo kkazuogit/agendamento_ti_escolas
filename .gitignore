@@ -18,3 +18,5 @@ supabase/.temp/
 Thumbs.db
 *.log
 coverage/
+test-results/
+playwright-report/

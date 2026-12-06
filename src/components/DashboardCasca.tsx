@@ -1,12 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Calendar, FileSpreadsheet, Laptop, LogOut } from 'lucide-react';
 import { cliente_supabase } from '../lib/supabase';
 import { formatar_data_hora_ptbr } from '../lib/validacoes_agendamentos';
 import type { AgendamentoDetalhado, DadosPerfil, ModuloSistema } from '../types/dominio';
 import { DicaInfo } from './DicaInfo';
-import { ModuloAgendamentos } from './ModuloAgendamentos';
-import { ModuloAtivos } from './ModuloAtivos';
-import { ModuloRelatorios } from './ModuloRelatorios';
+
+const ModuloAgendamentos = lazy(() =>
+  import('./ModuloAgendamentos').then((modulo) => ({ default: modulo.ModuloAgendamentos })),
+);
+const ModuloAtivos = lazy(() =>
+  import('./ModuloAtivos').then((modulo) => ({ default: modulo.ModuloAtivos })),
+);
+const ModuloRelatorios = lazy(() =>
+  import('./ModuloRelatorios').then((modulo) => ({ default: modulo.ModuloRelatorios })),
+);
 
 interface DashboardCascaProps {
   perfil: DadosPerfil;
@@ -214,18 +221,32 @@ export function DashboardCasca({ perfil, ao_sair }: DashboardCascaProps) {
             )}
           </section>
         </div>
-      ) : modulo_ativo === 'ativos' ? (
-        <ModuloAtivos
-          perfil={perfil}
-          ao_voltar={() => set_modulo_ativo('inicio')}
-        />
-      ) : modulo_ativo === 'agendamentos' ? (
-        <ModuloAgendamentos
-          perfil={perfil}
-          ao_voltar={() => set_modulo_ativo('inicio')}
-        />
       ) : (
-        <ModuloRelatorios ao_voltar={() => set_modulo_ativo('inicio')} />
+        <Suspense
+          fallback={
+            <p
+              data-testid="carregando_modulo"
+              className="p-8 text-center text-sm texto_suave"
+              role="status"
+            >
+              Carregando módulo...
+            </p>
+          }
+        >
+          {modulo_ativo === 'ativos' ? (
+            <ModuloAtivos
+              perfil={perfil}
+              ao_voltar={() => set_modulo_ativo('inicio')}
+            />
+          ) : modulo_ativo === 'agendamentos' ? (
+            <ModuloAgendamentos
+              perfil={perfil}
+              ao_voltar={() => set_modulo_ativo('inicio')}
+            />
+          ) : (
+            <ModuloRelatorios ao_voltar={() => set_modulo_ativo('inicio')} />
+          )}
+        </Suspense>
       )}
     </section>
   );

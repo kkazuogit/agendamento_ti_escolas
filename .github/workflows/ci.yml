@@ -23,6 +23,9 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Auditar dependências de produção
+        run: npm audit --omit=dev --audit-level=critical
+
       - name: Executar ESLint
         run: npm run lint
 
@@ -31,3 +34,82 @@ jobs:
 
       - name: Gerar build de produção
         run: npm run build
+
+  integracao:
+    needs: verificar
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Configurar Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Iniciar Supabase local
+        run: npx supabase start
+
+      - name: Resetar banco local com seed determinístico
+        run: npm run reset
+
+      - name: Executar testes de integração
+        run: npm run test:integracao
+
+      - name: Encerrar Supabase local
+        if: always()
+        run: npx supabase stop
+
+  e2e:
+    needs: verificar
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Configurar Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Iniciar Supabase local
+        run: npx supabase start
+
+      - name: Resetar banco local com seed determinístico
+        run: npm run reset
+
+      - name: Gerar build para E2E com Supabase local
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
+        run: npm run build
+
+      - name: Executar testes E2E com Playwright
+        run: npm run test:e2e
+
+      - name: Encerrar Supabase local
+        if: always()
+        run: npx supabase stop
