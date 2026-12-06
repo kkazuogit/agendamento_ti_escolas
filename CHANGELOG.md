@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.2...agendamento_ti_escolas-v0.1.3) (2026-12-06)
+
+
+### Features
+
+* implementa módulo de agendamento com trava de conflito e cancelamento reversível ([#5](https://github.com/kkazuogit/agendamento_ti_escolas/issues/5)) ([d153145](https://github.com/kkazuogit/agendamento_ti_escolas/commit/d153145e51dc0fa987f2d83a88e387af45975de6))
+
 ## [0.1.2](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.1...agendamento_ti_escolas-v0.1.2) (2026-12-06)
 
 
