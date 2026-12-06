@@ -26,7 +26,7 @@ export function DashboardCasca({ perfil, ao_sair }: DashboardCascaProps) {
   const [carregando_resumo, set_carregando_resumo] = useState(true);
   const eh_admin = perfil.perfil === 'admin';
 
-  const carregar_resumo_hoje = useCallback(async () => {
+  const carregar_resumo_hoje = useCallback(async (ainda_montado: () => boolean = () => true) => {
     set_carregando_resumo(true);
     const inicio_dia = new Date();
     inicio_dia.setHours(0, 0, 0, 0);
@@ -47,14 +47,19 @@ export function DashboardCasca({ perfil, ao_sair }: DashboardCascaProps) {
       .gt('data_fim', inicio_dia.toISOString())
       .order('data_inicio', { ascending: true });
 
+    if (!ainda_montado()) return;
     set_agendamentos_hoje((data as unknown as AgendamentoDetalhado[]) || []);
     set_carregando_resumo(false);
   }, []);
 
   useEffect(() => {
+    let montado = true;
     if (modulo_ativo === 'inicio') {
-      void carregar_resumo_hoje();
+      void carregar_resumo_hoje(() => montado);
     }
+    return () => {
+      montado = false;
+    };
   }, [modulo_ativo, carregar_resumo_hoje]);
 
   return (
