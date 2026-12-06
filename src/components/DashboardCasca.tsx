@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Calendar, FileSpreadsheet, Laptop, LogOut, ArrowLeft } from 'lucide-react';
+import { Calendar, FileSpreadsheet, Laptop, LogOut } from 'lucide-react';
 import { cliente_supabase } from '../lib/supabase';
 import { formatar_data_hora_ptbr } from '../lib/validacoes_agendamentos';
 import type { AgendamentoDetalhado, DadosPerfil, ModuloSistema } from '../types/dominio';
 import { DicaInfo } from './DicaInfo';
 import { ModuloAgendamentos } from './ModuloAgendamentos';
 import { ModuloAtivos } from './ModuloAtivos';
+import { ModuloRelatorios } from './ModuloRelatorios';
 
 interface DashboardCascaProps {
   perfil: DadosPerfil;
@@ -224,24 +225,7 @@ export function DashboardCasca({ perfil, ao_sair }: DashboardCascaProps) {
           ao_voltar={() => set_modulo_ativo('inicio')}
         />
       ) : (
-        <div
-          data-testid="painel_modulo_placeholder"
-          className="superficie_card rounded-xl p-6"
-        >
-          <button
-            type="button"
-            data-testid="btn_voltar_dashboard"
-            onClick={() => set_modulo_ativo('inicio')}
-            className="superficie_card mb-4 inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold hover:opacity-80"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Voltar ao painel</span>
-          </button>
-          <h2 className="text-xl font-bold capitalize">Módulo: {modulo_ativo}</h2>
-          <p className="texto_suave mt-2 text-sm">
-            Estrutura base pronta. As funcionalidades completas deste módulo serão entregues nas próximas etapas.
-          </p>
-        </div>
+        <ModuloRelatorios ao_voltar={() => set_modulo_ativo('inicio')} />
       )}
     </section>
   );
