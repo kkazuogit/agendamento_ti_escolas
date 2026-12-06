@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Calendar, FileSpreadsheet, Laptop, LogOut, ArrowLeft } from 'lucide-react';
 import type { DadosPerfil, ModuloSistema } from '../types/dominio';
 import { DicaInfo } from './DicaInfo';
+import { ModuloAtivos } from './ModuloAtivos';
 
 interface DashboardCascaProps {
   perfil: DadosPerfil;
@@ -134,6 +135,11 @@ export function DashboardCasca({ perfil, ao_sair }: DashboardCascaProps) {
             </button>
           </article>
         </div>
+      ) : modulo_ativo === 'ativos' ? (
+        <ModuloAtivos
+          perfil={perfil}
+          ao_voltar={() => set_modulo_ativo('inicio')}
+        />
       ) : (
         <div
           data-testid="painel_modulo_placeholder"

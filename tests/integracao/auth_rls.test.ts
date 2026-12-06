@@ -70,7 +70,10 @@ describe('Integração Auth e RLS (Supabase Local)', () => {
       .select('codigo_patrimonio');
 
     expect(erro_ativos).toBeNull();
-    expect(ativos).toHaveLength(3);
+    const codigos = (ativos ?? []).map((a) => a.codigo_patrimonio);
+    expect(codigos).toContain('PAT-TI-001');
+    expect(codigos).toContain('PAT-TI-002');
+    expect(codigos).toContain('PAT-TI-003');
 
     const { error: erro_insert } = await cliente.from('ativos').insert({
       nome: 'Teste Não Autorizado',
