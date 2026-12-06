@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.6...agendamento_ti_escolas-v0.1.7) (2026-12-06)
+
+
+### Bug Fixes
+
+* corrigir configuração de produção, erros na UI, roteamento hash e bundle ([#13](https://github.com/kkazuogit/agendamento_ti_escolas/issues/13)) ([cf036b8](https://github.com/kkazuogit/agendamento_ti_escolas/commit/cf036b8f887a3f5b65eed6eca3180bcd8f781611))
+
 ## [0.1.6](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.5...agendamento_ti_escolas-v0.1.6) (2026-12-06)
 
 
