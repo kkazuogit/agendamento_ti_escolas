@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.7...agendamento_ti_escolas-v0.1.8) (2026-12-06)
+
+
+### Features
+
+* corrige 16 lacunas de qualidade e adiciona instalador Windows ([#16](https://github.com/kkazuogit/agendamento_ti_escolas/issues/16)) ([81c230a](https://github.com/kkazuogit/agendamento_ti_escolas/commit/81c230a6afaa5514c3e3bce8b8cf7656c3e90162))
+
 ## [0.1.7](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.6...agendamento_ti_escolas-v0.1.7) (2026-12-06)
 
 
