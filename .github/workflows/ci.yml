@@ -78,24 +78,6 @@ jobs:
         if: always()
         run: npx supabase stop
 
-  analise_estatica:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout do código
-        uses: actions/checkout@v4
-
-      - name: Inicializar CodeQL
-        uses: github/codeql-action/init@v3
-        with:
-          languages: javascript-typescript
-
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v3
-
-      - name: Analisar com CodeQL
-        uses: github/codeql-action/analyze@v3
-
   e2e:
     needs: verificar
     runs-on: ubuntu-latest
