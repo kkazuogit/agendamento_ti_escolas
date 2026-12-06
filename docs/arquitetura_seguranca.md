@@ -27,8 +27,9 @@
 2. Iniciar Docker (OrbStack ou Docker Desktop) e executar `npx supabase start`.
 3. Aplicar migrations e seed: `npm run reset` (`npx supabase db reset`).
 4. Iniciar front-end: `npm run dev`.
+5. Para testes E2E (macOS e Windows): instalar o navegador na primeira vez (`npx playwright install chromium`), gerar o build (`npm run build`, pois o `webServer` sobe `vite preview` em `127.0.0.1:4173` a partir de `dist/`) e executar `npm run test:e2e`.
 
 ## 6. Pirâmide de Testes (Didática)
 - **Unitários (`tests/unitarios/` — `npm run test:unitario`):** funções puras (schemas Zod, regras de sobreposição de horário, formatação CSV). Executados no CI (`npm test`).
 - **Integração (`tests/integracao/` — `npm run test:integracao`):** integração de componentes (Testing Library) e testes reais contra o Supabase local (RLS e trava de conflito); não quebram o CI se o Supabase estiver offline.
-- **E2E (TestSprite):** restrito aos 3–4 fluxos críticos de ponta a ponta na Sprint 4 via `data-testid` em `snake_case`.
+- **E2E (`tests/e2e/` — `npm run test:e2e`):** Playwright (Chromium, `workers: 1`, `locale: 'pt-BR'`) nos 4 fluxos críticos de ponta a ponta via `data-testid` em `snake_case`; exige `npm run build` prévio e Supabase local ativo (`playwright.config.ts` e `tests/e2e/` são validados pelo `npm run lint`, não pelo `tsc -b`).
