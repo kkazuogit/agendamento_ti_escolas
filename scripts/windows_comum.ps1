@@ -302,11 +302,11 @@ function Executar-ComandoNativo {
 
   try {
     if ($Silencioso) {
-      & $Comando @Argumentos *> $null
+      & $Comando @Argumentos 2>$null | Out-Null
     } else {
-      & $Comando @Argumentos
+      & $Comando @Argumentos 2>&1 | Out-Host
     }
-    $Codigo = $LASTEXITCODE
+    $Codigo = [int]$LASTEXITCODE
   } catch {
     if (-not $Silencioso) {
       Escrever-Aviso "Saida de erro ao executar '$Comando': $($_.Exception.Message)"
