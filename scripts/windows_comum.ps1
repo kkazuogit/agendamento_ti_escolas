@@ -8,9 +8,13 @@ try {
 }
 
 try {
-  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
 } catch {
-  # Ignora caso Tls12 nao esteja disponivel
+  try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+  } catch {
+    # Ignora caso Tls12 nao esteja disponivel
+  }
 }
 
 $ProgressPreference = 'SilentlyContinue'
@@ -230,7 +234,22 @@ function Baixar-Arquivo {
   }
 
   Escrever-Info "Baixando: $Url"
-  Invoke-WebRequest -Uri $Url -OutFile $Destino -UseBasicParsing
+  $Baixou = $false
+
+  if (Comando-Existe 'curl.exe') {
+    $CodigoCurl = Executar-ComandoNativo -Comando 'curl.exe' -Argumentos @(
+      '-f', '-s', '-S', '-L', '--retry', '3', '--retry-delay', '2', '-o', $Destino, $Url
+    )
+    if ($CodigoCurl -eq 0 -and (Test-Path $Destino) -and ((Get-Item $Destino).Length -gt 0)) {
+      $Baixou = $true
+    } else {
+      Escrever-Aviso "curl.exe falhou (codigo $CodigoCurl). Tentando Invoke-WebRequest..."
+    }
+  }
+
+  if (-not $Baixou) {
+    Invoke-WebRequest -Uri $Url -OutFile $Destino -UseBasicParsing
+  }
 
   if (-not (Test-Path $Destino) -or ((Get-Item $Destino).Length -eq 0)) {
     throw "Download vazio ou falhou para: $Url"
