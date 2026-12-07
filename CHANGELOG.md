@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.11](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.10...agendamento_ti_escolas-v0.1.11) (2026-12-07)
+
+
+### Bug Fixes
+
+* **windows:** aguarda termino dos instaladores GUI na etapa 03 ([4780cb4](https://github.com/kkazuogit/agendamento_ti_escolas/commit/4780cb4feba20aeef28fadb080b5b194d21ff555))
+* **windows:** isola stdout de Executar-ComandoNativo com Out-Host ([dc7b274](https://github.com/kkazuogit/agendamento_ti_escolas/commit/dc7b274ca629969afe057c3d3d356a820d4850fc))
+* **windows:** usa curl.exe no download de pre-requisitos ([e47d974](https://github.com/kkazuogit/agendamento_ti_escolas/commit/e47d974855db353e2fe7ab4ff0138ee300611a2e))
+* **windows:** usa Docker Desktop 4.38.0 em builds &lt; 19045 (LTSC) ([b133660](https://github.com/kkazuogit/agendamento_ti_escolas/commit/b133660bca863a33b294207336b04c15535e9d88))
+
 ## [0.1.10](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.9...agendamento_ti_escolas-v0.1.10) (2026-12-07)
 
 
