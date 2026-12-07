@@ -134,7 +134,12 @@ function Instalar-DockerDesktopDireto {
   }
 
   $SubArq = if ($InfoSO.Arquitetura -eq 'arm64') { 'arm64' } else { 'amd64' }
-  $UrlDocker = "https://desktop.docker.com/win/main/$SubArq/Docker%20Desktop%20Installer.exe"
+  if ($InfoSO.Build -lt 19045 -and $SubArq -eq 'amd64') {
+    Escrever-Aviso "Windows Build $($InfoSO.Build) detectado (< 19045). Usando Docker Desktop 4.38.0 compativel com Windows 10 21H2 / LTSC."
+    $UrlDocker = 'https://desktop.docker.com/win/main/amd64/181591/Docker%20Desktop%20Installer.exe'
+  } else {
+    $UrlDocker = "https://desktop.docker.com/win/main/$SubArq/Docker%20Desktop%20Installer.exe"
+  }
   $Instalador = Join-Path $env:TEMP 'DockerDesktopInstaller.exe'
 
   try {
