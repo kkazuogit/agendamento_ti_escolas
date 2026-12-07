@@ -1,6 +1,20 @@
 # Biblioteca compartilhada para os scripts de instalacao no Windows
 # Uso interno via dot-sourcing: . (Join-Path $PSScriptRoot 'windows_comum.ps1')
 
+try {
+  [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+} catch {
+  # Ignora em sessoes sem console interativo
+}
+
+try {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+} catch {
+  # Ignora caso Tls12 nao esteja disponivel
+}
+
+$ProgressPreference = 'SilentlyContinue'
+
 $script:RaizProjetoPadrao = Split-Path -Parent $PSScriptRoot
 $script:ArquivoLogAtual = $null
 $script:TranscricaoAtiva = $false
@@ -122,6 +136,24 @@ function Garantir-Administrador {
   }
 }
 
+function Adicionar-CaminhosPadraoSessao {
+  $CaminhosCandidatos = @(
+    (Join-Path $env:ProgramFiles 'Git\cmd'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd'),
+    (Join-Path $env:ProgramFiles 'nodejs'),
+    (Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin'),
+    (Join-Path $env:ProgramData 'chocolatey\bin')
+  )
+
+  $Atuais = @($env:Path -split ';' | Where-Object { $_ })
+  foreach ($Caminho in $CaminhosCandidatos) {
+    if ($Caminho -and (Test-Path $Caminho) -and ($Atuais -notcontains $Caminho)) {
+      $Atuais += $Caminho
+    }
+  }
+  $env:Path = ($Atuais -join ';')
+}
+
 function Atualizar-PathSessao {
   $PathMaquina = [System.Environment]::GetEnvironmentVariable('Path', 'Machine')
   $PathUsuario = [System.Environment]::GetEnvironmentVariable('Path', 'User')
@@ -129,6 +161,105 @@ function Atualizar-PathSessao {
   if ($PathMaquina) { $Partes += $PathMaquina }
   if ($PathUsuario) { $Partes += $PathUsuario }
   $env:Path = ($Partes -join ';')
+  Adicionar-CaminhosPadraoSessao
+}
+
+function Obter-InfoSistemaWindows {
+  $Sistema = Get-CimInstance -ClassName Win32_OperatingSystem
+  $Registro = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction SilentlyContinue
+
+  $Build = [int]$Sistema.BuildNumber
+  $Caption = [string]$Sistema.Caption
+  $Edicao = if ($Registro -and $Registro.EditionID) { [string]$Registro.EditionID } else { 'Desconhecida' }
+
+  $VersaoExibicao = 'Desconhecida'
+  if ($Registro -and $Registro.PSObject.Properties['DisplayVersion'] -and $Registro.DisplayVersion) {
+    $VersaoExibicao = [string]$Registro.DisplayVersion
+  } elseif ($Registro -and $Registro.PSObject.Properties['ReleaseId'] -and $Registro.ReleaseId) {
+    $VersaoExibicao = [string]$Registro.ReleaseId
+  }
+
+  $ArqBruta = [string]$env:PROCESSOR_ARCHITECTURE
+  if ($env:PROCESSOR_ARCHITEW6432) {
+    $ArqBruta = [string]$env:PROCESSOR_ARCHITEW6432
+  }
+  $Arquitetura = switch -Regex ($ArqBruta) {
+    'ARM64' { 'arm64'; break }
+    'AMD64|x64' { 'amd64'; break }
+    default { 'x86' }
+  }
+
+  $Virtualizacao = $null
+  try {
+    $Proc = Get-CimInstance -ClassName Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($Proc -and $null -ne $Proc.VirtualizationFirmwareEnabled) {
+      $Virtualizacao = [bool]$Proc.VirtualizationFirmwareEnabled
+    }
+  } catch {
+    $Virtualizacao = $null
+  }
+
+  $EhLTSC = ($Caption -match 'LTSC|LTSB') -or ($Edicao -match 'EnterpriseS')
+  $EhWindows11 = ($Build -ge 22000)
+  $EhServer = ($Sistema.ProductType -ne 1)
+
+  return [PSCustomObject]@{
+    Nome                    = $Caption
+    Edicao                  = $Edicao
+    VersaoExibicao          = $VersaoExibicao
+    Build                   = $Build
+    Arquitetura             = $Arquitetura
+    EhWindows11             = $EhWindows11
+    EhLTSC                  = $EhLTSC
+    EhServer                = $EhServer
+    SuportaWsl2             = ($Build -ge 18362)
+    SuportaWsl2Nativo       = ($Build -ge 19041)
+    VirtualizacaoHabilitada = $Virtualizacao
+  }
+}
+
+function Baixar-Arquivo {
+  param(
+    [Parameter(Mandatory = $true)][string]$Url,
+    [Parameter(Mandatory = $true)][string]$Destino
+  )
+
+  $PastaDestino = Split-Path -Parent $Destino
+  if ($PastaDestino -and -not (Test-Path $PastaDestino)) {
+    New-Item -ItemType Directory -Path $PastaDestino -Force | Out-Null
+  }
+
+  Escrever-Info "Baixando: $Url"
+  Invoke-WebRequest -Uri $Url -OutFile $Destino -UseBasicParsing
+
+  if (-not (Test-Path $Destino) -or ((Get-Item $Destino).Length -eq 0)) {
+    throw "Download vazio ou falhou para: $Url"
+  }
+}
+
+function Testar-Wsl2Ativo {
+  if (-not (Comando-Existe 'wsl.exe')) {
+    return $false
+  }
+
+  $CodStatus = Executar-ComandoNativo -Comando 'wsl.exe' -Argumentos @('--status') -Silencioso
+  if ($CodStatus -eq 0) {
+    return $true
+  }
+
+  # Em builds antigos do Windows 10 (ex.: LTSC sem atualizacao da Store), wsl --status pode nao existir.
+  try {
+    $RecursoWsl = Get-WindowsOptionalFeature -Online -FeatureName 'Microsoft-Windows-Subsystem-Linux' -ErrorAction SilentlyContinue
+    $RecursoVm = Get-WindowsOptionalFeature -Online -FeatureName 'VirtualMachinePlatform' -ErrorAction SilentlyContinue
+    if ($RecursoWsl -and $RecursoVm -and $RecursoWsl.State -eq 'Enabled' -and $RecursoVm.State -eq 'Enabled') {
+      $CodSet = Executar-ComandoNativo -Comando 'wsl.exe' -Argumentos @('--set-default-version', '2') -Silencioso
+      return ($CodSet -eq 0)
+    }
+  } catch {
+    # Ignora se Get-WindowsOptionalFeature falhar sem elevacao
+  }
+
+  return $false
 }
 
 function Comando-Existe {

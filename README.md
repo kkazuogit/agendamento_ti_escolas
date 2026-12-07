@@ -8,18 +8,33 @@ Sistema web para controle de ativos de TI, agendamento sem conflito de horário 
 - **Docker Desktop** (com **WSL2** habilitado no Windows 11 Pro)
 - **Git**
 
-## Instalação Rápida no Windows 11 Pro (Duplo Clique)
+## Instalação Rápida Multiplataforma (Windows, Linux e macOS)
 
-1. Dê duplo clique em **`instalar_windows.cmd`** na raiz do projeto (ou baixe-o avulso junto ao repositório).
+### Windows (10 Home/Pro/LTSC, 11 e Server)
+
+1. Dê duplo clique em **`instalar_windows.cmd`** na raiz do projeto (ou execute `./instalar.sh` pelo Git Bash).
 2. Aceite a solicitação de **Administrador (UAC)**.
-3. O instalador (`scripts/instalar_windows.ps1`) é idempotente, grava logs em `logs/` e mantém a janela aberta ao final ou em caso de erro. Ele executa em sequência os scripts enumerados de `scripts/`:
-   - `01_diagnostico_windows.ps1` — Diagnóstico do ambiente (Windows, UAC, `winget`, WSL2, Git, Node, Docker).
-   - `02_habilitar_wsl2.ps1` — Habilitação do **WSL2** (com pausa segura se exigir reinicialização).
-   - `03_instalar_prerequisitos.ps1` — Instalação de **Git**, **Node.js LTS** e **Docker Desktop** via `winget`.
+3. O instalador (`scripts/instalar_windows.ps1`) detecta automaticamente edição, versão e build do Windows (incluindo **Windows 10 LTSC** sem `winget`), grava logs em `logs/` e executa:
+   - `01_diagnostico_windows.ps1` — Diagnóstico do sistema (versão, build, arquitetura, virtualização, `winget`/`choco`, WSL2, Git, Node, Docker).
+   - `02_habilitar_wsl2.ps1` — Habilitação do **WSL2** (com download automático do pacote de kernel `wsl_update_*.msi` quando ausente) ou verificação de Hyper-V.
+   - `03_instalar_prerequisitos.ps1` — Instalação de **Git**, **Node.js 22 LTS** e **Docker Desktop** via `winget`, Chocolatey ou **download direto oficial** (quando `winget` não está disponível).
    - `04_configurar_projeto.ps1` — Localização/clone do repositório, criação do `.env` e `npm ci`.
    - `05_subir_supabase.ps1` — Espera pelo Docker daemon, `npx supabase start` e `npm run reset`.
    - `06_iniciar_aplicacao.ps1` — Abertura de `http://localhost:5173` e execução de `npm run dev`.
-4. Se preferir validar passo a passo, execute qualquer script `scripts/0X_*.ps1` individualmente via PowerShell (`powershell -ExecutionPolicy Bypass -File scripts\01_diagnostico_windows.ps1`) ou retome a partir de uma etapa com `scripts\instalar_windows.ps1 -EtapaInicial 4`.
+4. Para executar apenas uma etapa ou retomar: `powershell -ExecutionPolicy Bypass -File scripts\instalar_windows.ps1 -EtapaInicial 4`.
+
+### Linux e macOS
+
+1. No terminal, execute:
+   ```bash
+   chmod +x instalar.sh
+   ./instalar.sh
+   ```
+2. Para apenas diagnosticar o SO (distro Linux ou versão do macOS) e dependências sem instalar nada:
+   ```bash
+   ./instalar.sh --diagnostico
+   ```
+3. Suporta Ubuntu/Debian (`apt`), Fedora/RHEL/CentOS/Rocky/Alma (`dnf`/`yum`), Arch/Manjaro (`pacman`), openSUSE (`zypper`), Alpine (`apk`) e macOS (`Homebrew` + Xcode CLT).
 
 ## Onboarding Manual (macOS e Windows 11 Pro)
 

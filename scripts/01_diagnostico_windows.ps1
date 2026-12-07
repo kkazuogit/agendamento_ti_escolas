@@ -11,8 +11,22 @@ $CodigoSaida = 0
 try {
   Escrever-Titulo '01. Diagnostico do Ambiente Windows'
 
-  $Sistema = Get-CimInstance -ClassName Win32_OperatingSystem
-  Escrever-Info "Sistema: $($Sistema.Caption) (Build $($Sistema.BuildNumber))"
+  Atualizar-PathSessao
+  $InfoSO = Obter-InfoSistemaWindows
+  Escrever-Info "Sistema: $($InfoSO.Nome) | Edicao: $($InfoSO.Edicao) | Versao: $($InfoSO.VersaoExibicao) (Build $($InfoSO.Build)) [$($InfoSO.Arquitetura)]"
+  if ($InfoSO.EhLTSC) {
+    Escrever-Info 'Variante detectada: Windows LTSC/LTSB (sem Microsoft Store/winget por padrao).'
+  }
+  if ($InfoSO.EhServer) {
+    Escrever-Info 'Variante detectada: Windows Server.'
+  }
+  if ($null -ne $InfoSO.VirtualizacaoHabilitada) {
+    if ($InfoSO.VirtualizacaoHabilitada) {
+      Escrever-Ok 'Virtualizacao (BIOS/UEFI) habilitada.'
+    } else {
+      Escrever-Aviso 'Virtualizacao (BIOS/UEFI) parece desabilitada; WSL2/Docker podem exigir ativacao na BIOS.'
+    }
+  }
   Escrever-Info "PowerShell: $($PSVersionTable.PSVersion)"
   Escrever-Info "ExecutionPolicy (CurrentUser): $(Get-ExecutionPolicy -Scope CurrentUser)"
   Escrever-Info "ExecutionPolicy (LocalMachine): $(Get-ExecutionPolicy -Scope LocalMachine)"
@@ -27,12 +41,17 @@ try {
     $VersaoWinget = (& winget --version 2>$null)
     Escrever-Ok "winget encontrado ($VersaoWinget)."
   } else {
-    Escrever-Erro 'winget NAO encontrado. Atualize o "Instalador de Aplicativo" na Microsoft Store.'
-    $CodigoSaida = 1
+    Escrever-Aviso 'winget nao encontrado (comum no Windows 10 LTSC / Server). Sera usado Chocolatey ou download direto oficial.'
   }
 
-  $CodigoWsl = Executar-ComandoNativo -Comando 'wsl.exe' -Argumentos @('--status') -Silencioso
-  if ($CodigoWsl -eq 0) {
+  if (Comando-Existe 'choco') {
+    $VersaoChoco = (& choco --version 2>$null)
+    Escrever-Ok "Chocolatey encontrado ($VersaoChoco)."
+  }
+
+  if (-not $InfoSO.SuportaWsl2) {
+    Escrever-Aviso "Build $($InfoSO.Build) nao suporta WSL2 (requer Build >= 18362 / Windows 10 1903+)."
+  } elseif (Testar-Wsl2Ativo) {
     Escrever-Ok 'WSL2 ativo.'
   } else {
     Escrever-Aviso 'WSL2 ainda nao esta ativo ou precisa ser habilitado/reiniciado.'
