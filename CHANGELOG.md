@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.10](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.9...agendamento_ti_escolas-v0.1.10) (2026-12-07)
+
+
+### Features
+
+* adicionar deteccao de SO e fallback sem winget nos scripts de instalacao ([#31](https://github.com/kkazuogit/agendamento_ti_escolas/issues/31)) ([efe6e9e](https://github.com/kkazuogit/agendamento_ti_escolas/commit/efe6e9ebe6b44db060bbfe8895e72493886c3fef))
+
 ## [0.1.9](https://github.com/kkazuogit/agendamento_ti_escolas/compare/agendamento_ti_escolas-v0.1.8...agendamento_ti_escolas-v0.1.9) (2026-12-06)
 
 
