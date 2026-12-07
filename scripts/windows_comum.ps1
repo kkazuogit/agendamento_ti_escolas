@@ -143,6 +143,7 @@ function Garantir-Administrador {
 function Adicionar-CaminhosPadraoSessao {
   $CaminhosCandidatos = @(
     (Join-Path $env:ProgramFiles 'Git\cmd'),
+    (Join-Path ${env:ProgramFiles(x86)} 'Git\cmd'),
     (Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd'),
     (Join-Path $env:ProgramFiles 'nodejs'),
     (Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin'),
@@ -320,6 +321,16 @@ function Executar-ComandoNativo {
   }
 
   return $Codigo
+}
+
+function Executar-InstaladorAguardando {
+  param(
+    [Parameter(Mandatory = $true)][string]$Arquivo,
+    [string[]]$Argumentos = @()
+  )
+
+  $Proc = Start-Process -FilePath $Arquivo -ArgumentList $Argumentos -Wait -PassThru
+  return [int]$Proc.ExitCode
 }
 
 function Resolver-CaminhoRepositorio {

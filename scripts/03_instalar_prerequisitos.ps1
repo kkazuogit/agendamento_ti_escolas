@@ -78,7 +78,7 @@ function Instalar-GitDireto {
   try {
     Baixar-Arquivo -Url $Asset.browser_download_url -Destino $Instalador
     Escrever-Info 'Executando instalador silencioso do Git...'
-    $Codigo = Executar-ComandoNativo -Comando $Instalador -Argumentos @(
+    $Codigo = Executar-InstaladorAguardando -Arquivo $Instalador -Argumentos @(
       '/VERYSILENT', '/NORESTART', '/NOCANCEL', '/SP-', '/CLOSEAPPLICATIONS', '/RESTARTAPPLICATIONS'
     )
     if ($Codigo -ne 0) {
@@ -115,7 +115,7 @@ function Instalar-Node22Direto {
   try {
     Baixar-Arquivo -Url $UrlMsi -Destino $DestinoMsi
     Escrever-Info "Instalando Node.js $Tag ($Sufixo)..."
-    $Codigo = Executar-ComandoNativo -Comando 'msiexec.exe' -Argumentos @('/i', $DestinoMsi, '/qn', '/norestart')
+    $Codigo = Executar-InstaladorAguardando -Arquivo 'msiexec.exe' -Argumentos @('/i', "`"$DestinoMsi`"", '/qn', '/norestart')
     if ($Codigo -ne 0 -and $Codigo -ne 3010) {
       throw "Instalador MSI do Node.js retornou codigo $Codigo."
     }
@@ -144,7 +144,7 @@ function Instalar-DockerDesktopDireto {
     if ($InfoSO.SuportaWsl2) {
       $ArgsDocker += '--backend=wsl-2'
     }
-    $Codigo = Executar-ComandoNativo -Comando $Instalador -Argumentos $ArgsDocker
+    $Codigo = Executar-InstaladorAguardando -Arquivo $Instalador -Argumentos $ArgsDocker
     if ($Codigo -ne 0 -and $Codigo -ne 3010) {
       throw "Instalador do Docker Desktop retornou codigo $Codigo."
     }
